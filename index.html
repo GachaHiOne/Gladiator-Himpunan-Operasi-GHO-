@@ -1,0 +1,3105 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GHO TCG – Mathematics Card Battle</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Fredoka (Playful TCG Headings) & Plus Jakarta Sans (Clean UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome for Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <style>
+    :root {
+      --font-display: 'Fredoka', sans-serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background: linear-gradient(135deg, #f0f9ff 0%, #fdf2f8 45%, #fefce8 100%);
+      color: #1e293b;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    h1, h2, h3, .font-tcg {
+      font-family: var(--font-display);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(241, 245, 249, 0.8);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* ================= TCG CARD SKIN EFFECTS ================= */
+    .tcg-card {
+      position: relative;
+      border-radius: 16px;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+      overflow: hidden;
+      user-select: none;
+    }
+    .tcg-card:hover {
+      transform: translateY(-4px) scale(1.02);
+    }
+
+    /* 1. Classic Skin (Common) */
+    .skin-classic {
+      background: linear-gradient(145deg, #ffffff, #f1f5f9);
+      border: 4px solid #cbd5e1;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+    }
+
+    /* 2. Pastel Sparkle (Common) */
+    .skin-pastel {
+      background: linear-gradient(135deg, #fce7f3, #e0f2fe, #fef9c3);
+      border: 4px solid #f9a8d4;
+      box-shadow: 0 8px 20px rgba(244, 114, 182, 0.2);
+    }
+
+    /* 3. Holo Prism (Rare) */
+    .skin-holo {
+      background: linear-gradient(135deg, #e0e7ff, #cffafe, #fae8ff);
+      border: 4px solid #38bdf8;
+      box-shadow: 0 8px 25px rgba(56, 189, 248, 0.35);
+    }
+    .skin-holo::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(115deg, transparent 20%, rgba(255, 255, 255, 0.65) 45%, rgba(56, 189, 248, 0.25) 55%, transparent 80%);
+      background-size: 200% 200%;
+      animation: holoShimmer 3.5s infinite linear;
+      pointer-events: none;
+    }
+
+    /* 4. Neon Cyber (Rare) */
+    .skin-neon {
+      background: linear-gradient(160deg, #0f172a, #1e1b4b);
+      color: #f8fafc !important;
+      border: 4px solid #22d3ee;
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.55), inset 0 0 12px rgba(232, 121, 249, 0.35);
+    }
+    .skin-neon .card-text-dark {
+      color: #f8fafc !important;
+    }
+    .skin-neon .card-subbox {
+      background: rgba(30, 41, 59, 0.85) !important;
+      border-color: rgba(34, 211, 238, 0.4) !important;
+      color: #e2e8f0 !important;
+    }
+
+    /* 5. Golden Foil (Epic) */
+    .skin-golden {
+      background: linear-gradient(135deg, #fef08a, #f59e0b, #fde047);
+      border: 4px solid #d97706;
+      box-shadow: 0 10px 25px rgba(245, 158, 11, 0.45);
+    }
+    .skin-golden::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, transparent 30%, rgba(255, 255, 255, 0.75) 50%, transparent 70%);
+      background-size: 200% 200%;
+      animation: holoShimmer 2.8s infinite ease-in-out;
+      pointer-events: none;
+    }
+
+    /* 6. Galaxy Nebula (Epic) */
+    .skin-galaxy {
+      background: radial-gradient(circle at 20% 20%, #4c1d95, #1e1b4b 60%, #090d16 100%);
+      color: #f8fafc !important;
+      border: 4px solid #c084fc;
+      box-shadow: 0 10px 28px rgba(168, 85, 247, 0.5);
+    }
+    .skin-galaxy .card-text-dark {
+      color: #f8fafc !important;
+    }
+    .skin-galaxy .card-subbox {
+      background: rgba(46, 16, 101, 0.75) !important;
+      border-color: rgba(192, 132, 252, 0.45) !important;
+      color: #f3e8ff !important;
+    }
+
+    /* 7. Rainbow Chromatic (Legendary) */
+    .skin-rainbow {
+      background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 25%, #a1c4fd 50%, #c2e9fb 75%, #fbc2eb 100%);
+      border: 4px solid transparent;
+      background-clip: padding-box;
+      box-shadow: 0 0 24px rgba(236, 72, 153, 0.45), 0 0 12px rgba(59, 130, 246, 0.4);
+      animation: rainbowGlow 4s infinite alternate;
+    }
+    .skin-rainbow::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 25%, rgba(255,255,255,0.8) 50%, transparent 75%);
+      background-size: 200% 200%;
+      animation: holoShimmer 2.4s infinite linear;
+      pointer-events: none;
+    }
+
+    /* 8. Mythic Celestial Dragon (Mythic) */
+    .skin-mythic {
+      background: linear-gradient(145deg, #18181b 0%, #3b0764 45%, #701a75 80%, #be123c 100%);
+      color: #fffbeb !important;
+      border: 4px solid #fbbf24;
+      box-shadow: 0 0 30px rgba(251, 191, 36, 0.7), 0 0 50px rgba(225, 29, 72, 0.45);
+      animation: mythicPulse 2.5s infinite alternate;
+    }
+    .skin-mythic .card-text-dark {
+      color: #fffbeb !important;
+    }
+    .skin-mythic .card-subbox {
+      background: rgba(24, 24, 27, 0.75) !important;
+      border-color: rgba(251, 191, 36, 0.6) !important;
+      color: #fef3c7 !important;
+    }
+    .skin-mythic::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(125deg, transparent 20%, rgba(251, 191, 36, 0.55) 48%, rgba(255, 255, 255, 0.85) 52%, transparent 80%);
+      background-size: 220% 220%;
+      animation: holoShimmer 2s infinite linear;
+      pointer-events: none;
+    }
+
+    @keyframes holoShimmer {
+      0% { background-position: 200% 0%; }
+      100% { background-position: -200% 0%; }
+    }
+
+    @keyframes rainbowGlow {
+      0% { box-shadow: 0 0 20px rgba(244, 63, 94, 0.5); }
+      50% { box-shadow: 0 0 26px rgba(59, 130, 246, 0.6); }
+      100% { box-shadow: 0 0 24px rgba(16, 185, 129, 0.55); }
+    }
+
+    @keyframes mythicPulse {
+      0% { box-shadow: 0 0 22px rgba(251, 191, 36, 0.65), 0 0 35px rgba(217, 70, 239, 0.4); }
+      100% { box-shadow: 0 0 34px rgba(251, 191, 36, 0.95), 0 0 55px rgba(244, 63, 94, 0.65); }
+    }
+
+    /* Battle Animations */
+    @keyframes attackUp {
+      0% { transform: translateY(0) scale(1); }
+      40% { transform: translateY(-48px) scale(1.1); }
+      60% { transform: translateY(-55px) scale(1.12); }
+      100% { transform: translateY(0) scale(1); }
+    }
+    @keyframes attackDown {
+      0% { transform: translateY(0) scale(1); }
+      40% { transform: translateY(48px) scale(1.1); }
+      60% { transform: translateY(55px) scale(1.12); }
+      100% { transform: translateY(0) scale(1); }
+    }
+    @keyframes hitShake {
+      0%, 100% { transform: translateX(0); filter: brightness(1); }
+      20% { transform: translateX(-10px); filter: brightness(1.8) sepia(1) hue-rotate(-50deg); }
+      40% { transform: translateX(10px); }
+      60% { transform: translateX(-8px); }
+      80% { transform: translateX(8px); }
+    }
+    @keyframes floatIdle {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    @keyframes packShake {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      20% { transform: rotate(-6deg) scale(1.04); }
+      40% { transform: rotate(6deg) scale(1.06); }
+      60% { transform: rotate(-4deg) scale(1.08); }
+      80% { transform: rotate(4deg) scale(1.1); }
+    }
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.7) translateY(20px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .anim-attack-up { animation: attackUp 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+    .anim-attack-down { animation: attackDown 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+    .anim-hit { animation: hitShake 0.45s ease-in-out; }
+    .anim-float { animation: floatIdle 3s ease-in-out infinite; }
+    .anim-pack-shake { animation: packShake 0.6s ease-in-out; }
+    .anim-pop-in { animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+
+    /* Silhouette for Locked Skins */
+    .card-locked {
+      filter: grayscale(100%) brightness(0.45) contrast(1.2);
+    }
+
+    /* GHO Gold Token Coin */
+    .gho-coin {
+      background: radial-gradient(circle at 30% 30%, #fef08a, #f59e0b 65%, #b45309 100%);
+      border: 2px solid #fef9c3;
+      box-shadow: 0 2px 6px rgba(217, 119, 6, 0.45);
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+  <!-- ==================== TOP HEADER BAR ==================== -->
+  <header class="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- Brand Logo -->
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchTab('battle')">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 via-purple-600 to-pink-500 flex items-center justify-center text-white font-tcg font-bold text-lg shadow-md">
+          GHO
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold leading-tight bg-gradient-to-r from-indigo-700 via-purple-600 to-pink-600 bg-clip-text text-transparent">
+            GHO TCG
+          </h1>
+          <p class="text-[11px] font-semibold text-slate-500 leading-none">Mathematics Card Battle</p>
+        </div>
+      </div>
+
+      <!-- Status Bar: Level/EXP, Daily Login, GHO Tokens -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Trainer Level Pill -->
+        <div onclick="switchTab('profile')" class="cursor-pointer hidden sm:flex items-center gap-2 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-3 py-1.5 rounded-full transition">
+          <div class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center" id="header-level">1</div>
+          <div class="text-xs">
+            <div class="font-bold text-indigo-900 leading-none" id="header-username">Trainer XI</div>
+            <div class="w-16 h-1.5 bg-indigo-200 rounded-full mt-1 overflow-hidden">
+              <div id="header-exp-bar" class="h-full bg-indigo-600 rounded-full" style="width: 20%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Daily Login Button -->
+        <button id="btn-daily-login" onclick="claimDailyLogin()" class="flex items-center gap-1.5 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-sm transition active:scale-95">
+          <i class="fa-solid fa-gift"></i>
+          <span id="daily-login-text">Klaim +10 GHO</span>
+        </button>
+
+        <!-- GHO Tokens Display -->
+        <div onclick="switchTab('gacha')" class="cursor-pointer flex items-center gap-2 bg-amber-50 hover:bg-amber-100 border border-amber-300 px-3 py-1.5 rounded-full shadow-inner transition">
+          <div class="gho-coin w-6 h-6 rounded-full flex items-center justify-center text-[9px] font-extrabold text-amber-950 tracking-tighter">
+            GHO
+          </div>
+          <span id="header-tokens" class="font-tcg font-bold text-amber-800 text-sm sm:text-base">150</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 8-MENU NAVIGATION BAR ==================== -->
+    <nav class="bg-slate-50/90 border-t border-slate-200/70 overflow-x-auto">
+      <div class="max-w-7xl mx-auto px-2 sm:px-6 flex items-center justify-start lg:justify-center gap-1 sm:gap-1.5 py-1.5 min-w-max">
+        <button data-tab="battle" onclick="switchTab('battle')" class="nav-btn active flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition">
+          <i class="fa-solid fa-bolt text-amber-500"></i> PLAY / Battle
+        </button>
+        <button data-tab="tujuan" onclick="switchTab('tujuan')" class="nav-btn flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition">
+          <i class="fa-solid fa-bullseye text-rose-500"></i> TUJUAN
+        </button>
+        <button data-tab="materi" onclick="switchTab('materi')" class="nav-btn flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition">
+          <i class="fa-solid fa-book-open text-indigo-500"></i> MATERI
+        </button>
+        <button data-tab="latihan" onclick="switchTab('latihan')" class="nav-btn flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition">
+          <i class="fa-solid fa-pen-to-square text-emerald-500"></i> LATIHAN
+        </button>
+        <button data-tab="refleksi" onclick="switchTab('refleksi')" class="nav-btn flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition">
+          <i class="fa-solid fa-comment-dots text-sky-500"></i> REFLEKSI
+        </button>
+        <button data-tab="collection" onclick="switchTab('collection')" class="nav-btn flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition">
+          <i class="fa-solid fa-layer-group text-purple-500"></i> CARD COLLECTION
+        </button>
+        <button data-tab="gacha" onclick="switchTab('gacha')" class="nav-btn flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition">
+          <i class="fa-solid fa-wand-magic-sparkles text-pink-500"></i> GACHA PACK
+        </button>
+        <button data-tab="profile" onclick="switchTab('profile')" class="nav-btn flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition">
+          <i class="fa-solid fa-id-badge text-teal-600"></i> PROFILE
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ==================== GLOBAL TOAST NOTIFICATION ==================== -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-xs sm:max-w-sm"></div>
+
+  <!-- ==================== MAIN CONTENT CONTAINER ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5">
+
+    <!-- ================================================================ -->
+    <!-- TAB 1: PLAY / BATTLE TCG ARENA                                   -->
+    <!-- ================================================================ -->
+    <section id="tab-battle" class="tab-panel">
+      <!-- Difficulty Selection Screen (Shown before match starts) -->
+      <div id="battle-lobby" class="max-w-4xl mx-auto">
+        <div class="bg-white/90 backdrop-blur rounded-3xl p-5 sm:p-8 shadow-xl border border-indigo-100 text-center">
+          <span class="inline-block px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 text-xs font-extrabold tracking-wide uppercase mb-2">
+            Arena Duel Matematika Kelas XI
+          </span>
+          <h2 class="text-2xl sm:text-4xl font-bold text-slate-800 mb-2">Pilih Tingkat Kesulitan Trainer</h2>
+          <p class="text-slate-600 text-sm sm:text-base max-w-xl mx-auto mb-6">
+            Kalahkan 3 kartu monster AI dengan menjawab soal <strong>Himpunan</strong> dan <strong>Translasi Fungsi</strong> secara cepat dan tepat!
+          </p>
+
+          <!-- Active Skin Preview Banner -->
+          <div class="inline-flex items-center gap-3 bg-gradient-to-r from-purple-50 to-pink-50 border border-purple-200 px-4 py-2 rounded-2xl mb-6">
+            <i class="fa-solid fa-palette text-purple-600"></i>
+            <span class="text-xs sm:text-sm font-semibold text-slate-700">
+              Skin Deck Aktif: <strong id="lobby-equipped-skin" class="text-purple-700">Classic Skin</strong>
+            </span>
+            <button onclick="switchTab('collection')" class="text-xs font-bold text-indigo-600 hover:underline">Ganti</button>
+          </div>
+
+          <!-- 3 Difficulty Cards -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 text-left">
+            <!-- EASY -->
+            <div class="rounded-2xl border-2 border-emerald-200 bg-gradient-to-b from-emerald-50/70 to-white p-5 flex flex-col justify-between hover:border-emerald-400 hover:shadow-lg transition">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <span class="px-3 py-1 rounded-full bg-emerald-500 text-white text-xs font-extrabold">EASY</span>
+                  <span class="text-xs font-bold text-emerald-700"><i class="fa-regular fa-clock mr-1"></i>30 Detik</span>
+                </div>
+                <h3 class="text-xl font-bold text-slate-800 mb-1">Beginner Trainer</h3>
+                <p class="text-xs text-slate-500 mb-4">Cocok untuk pemanasan konsep dasar himpunan & pergeseran titik sederhana.</p>
+                <ul class="space-y-2 text-xs font-semibold text-slate-700 mb-5">
+                  <li><i class="fa-solid fa-fire text-orange-500 w-4"></i> Damage Serangan: <span class="text-emerald-700 font-bold">30 DMG</span></li>
+                  <li><i class="fa-solid fa-heart text-rose-500 w-4"></i> HP Kartu Lawan: <span class="font-bold">60 HP</span></li>
+                  <li><i class="fa-solid fa-coins text-amber-500 w-4"></i> Reward Menang: <span class="text-amber-700 font-bold">+20 GHO</span></li>
+                </ul>
+              </div>
+              <button onclick="startBattle('easy')" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-tcg font-bold text-base shadow-md transition active:scale-95">
+                MULAI DUEL EASY
+              </button>
+            </div>
+
+            <!-- NORMAL -->
+            <div class="rounded-2xl border-2 border-sky-300 bg-gradient-to-b from-sky-50/80 to-white p-5 flex flex-col justify-between hover:border-sky-500 hover:shadow-lg transition relative">
+              <div class="absolute -top-3 right-4 bg-sky-600 text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full shadow">REKOMENDASI</div>
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <span class="px-3 py-1 rounded-full bg-sky-500 text-white text-xs font-extrabold">NORMAL</span>
+                  <span class="text-xs font-bold text-sky-700"><i class="fa-regular fa-clock mr-1"></i>25 Detik</span>
+                </div>
+                <h3 class="text-xl font-bold text-slate-800 mb-1">Advanced Trainer</h3>
+                <p class="text-xs text-slate-500 mb-4">Soal penerapan operasi himpunan campuran & translasi grafik fungsi.</p>
+                <ul class="space-y-2 text-xs font-semibold text-slate-700 mb-5">
+                  <li><i class="fa-solid fa-fire text-orange-500 w-4"></i> Damage Serangan: <span class="text-sky-700 font-bold">50 DMG</span></li>
+                  <li><i class="fa-solid fa-heart text-rose-500 w-4"></i> HP Kartu Lawan: <span class="font-bold">100 HP</span></li>
+                  <li><i class="fa-solid fa-coins text-amber-500 w-4"></i> Reward Menang: <span class="text-amber-700 font-bold">+40 GHO</span></li>
+                </ul>
+              </div>
+              <button onclick="startBattle('normal')" class="w-full py-3 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-tcg font-bold text-base shadow-md transition active:scale-95">
+                MULAI DUEL NORMAL
+              </button>
+            </div>
+
+            <!-- HARD -->
+            <div class="rounded-2xl border-2 border-rose-200 bg-gradient-to-b from-rose-50/70 to-white p-5 flex flex-col justify-between hover:border-rose-400 hover:shadow-lg transition">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <span class="px-3 py-1 rounded-full bg-rose-500 text-white text-xs font-extrabold">HARD</span>
+                  <span class="text-xs font-bold text-rose-700"><i class="fa-regular fa-clock mr-1"></i>20 Detik</span>
+                </div>
+                <h3 class="text-xl font-bold text-slate-800 mb-1">Master Trainer</h3>
+                <p class="text-xs text-slate-500 mb-4">Soal HOTS cerita, hukum De Morgan, dan kombinasi translasi fungsi tingkat lanjut.</p>
+                <ul class="space-y-2 text-xs font-semibold text-slate-700 mb-5">
+                  <li><i class="fa-solid fa-fire text-orange-500 w-4"></i> Damage Serangan: <span class="text-rose-700 font-bold">70 DMG</span></li>
+                  <li><i class="fa-solid fa-heart text-rose-500 w-4"></i> HP Kartu Lawan: <span class="font-bold">140 HP</span></li>
+                  <li><i class="fa-solid fa-coins text-amber-500 w-4"></i> Reward Menang: <span class="text-amber-700 font-bold">+70 GHO</span></li>
+                </ul>
+              </div>
+              <button onclick="startBattle('hard')" class="w-full py-3 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-tcg font-bold text-base shadow-md transition active:scale-95">
+                MULAI DUEL HARD
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active TCG Battle Arena (Hidden until match starts) -->
+      <div id="battle-arena" class="hidden max-w-6xl mx-auto">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          
+          <!-- Left / Center: Vertical TCG Mat (8 cols on lg) -->
+          <div class="lg:col-span-8 bg-gradient-to-b from-indigo-900 via-slate-900 to-purple-950 rounded-3xl p-3 sm:p-5 text-white shadow-2xl border-4 border-indigo-400/40 relative overflow-hidden">
+            <!-- Arena Background Grid Pattern -->
+            <div class="absolute inset-0 opacity-10 pointer-events-none" style="background-image: radial-gradient(#ffffff 1px, transparent 1px); background-size: 20px 20px;"></div>
+
+            <!-- Top Bar: AI Info & Score Points -->
+            <div class="relative z-10 flex items-center justify-between bg-white/10 backdrop-blur-sm rounded-2xl px-3.5 py-2 mb-3 border border-white/15">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-full bg-rose-500 flex items-center justify-center font-bold text-sm shadow">AI</div>
+                <div>
+                  <div class="text-xs font-bold text-rose-200" id="ai-trainer-title">AI Rival Trainer</div>
+                  <div class="text-[11px] text-slate-300" id="battle-diff-badge">Mode: NORMAL</div>
+                </div>
+              </div>
+              <!-- Victory Points (3 orbs) -->
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] font-bold text-slate-300 mr-1">POIN AI:</span>
+                <span id="ai-point-1" class="w-4 h-4 rounded-full border-2 border-rose-400 bg-slate-800"></span>
+                <span id="ai-point-2" class="w-4 h-4 rounded-full border-2 border-rose-400 bg-slate-800"></span>
+                <span id="ai-point-3" class="w-4 h-4 rounded-full border-2 border-rose-400 bg-slate-800"></span>
+              </div>
+              <button onclick="quitBattle()" class="text-xs bg-rose-500/30 hover:bg-rose-500/60 text-rose-100 px-2.5 py-1 rounded-lg border border-rose-400/40 transition">
+                Menyerah
+              </button>
+            </div>
+
+            <!-- AI Zone: Bench Cards + Active Card -->
+            <div class="relative z-10 flex flex-col items-center mb-3">
+              <!-- AI Bench -->
+              <div class="flex items-center justify-center gap-2 mb-2" id="ai-bench-container"></div>
+              <!-- AI Active Card -->
+              <div id="ai-active-slot" class="w-44 sm:w-52"></div>
+            </div>
+
+            <!-- Center Clash Divider -->
+            <div class="relative z-10 flex items-center justify-center my-2">
+              <div class="h-px bg-gradient-to-r from-transparent via-amber-400/60 to-transparent flex-1"></div>
+              <span id="turn-indicator" class="mx-3 px-4 py-1 rounded-full bg-amber-400 text-slate-950 font-tcg font-bold text-xs sm:text-sm shadow-lg tracking-wide">
+                GILIRAN KAMU!
+              </span>
+              <div class="h-px bg-gradient-to-r from-transparent via-amber-400/60 to-transparent flex-1"></div>
+            </div>
+
+            <!-- Player Zone: Active Card + Bench Cards -->
+            <div class="relative z-10 flex flex-col items-center mt-2">
+              <!-- Player Active Card -->
+              <div id="player-active-slot" class="w-44 sm:w-52 mb-2"></div>
+              <!-- Player Bench -->
+              <div class="flex items-center justify-center gap-2 mb-3" id="player-bench-container"></div>
+            </div>
+
+            <!-- Bottom Player Action Controls -->
+            <div class="relative z-10 bg-white/10 backdrop-blur-md rounded-2xl p-3 border border-white/15 flex flex-wrap items-center justify-between gap-2">
+              <!-- Player Points & Energy -->
+              <div class="flex items-center gap-3">
+                <div class="flex items-center gap-1">
+                  <span class="text-[11px] font-bold text-emerald-300 mr-1">POINMU:</span>
+                  <span id="player-point-1" class="w-4 h-4 rounded-full border-2 border-emerald-400 bg-slate-800"></span>
+                  <span id="player-point-2" class="w-4 h-4 rounded-full border-2 border-emerald-400 bg-slate-800"></span>
+                  <span id="player-point-3" class="w-4 h-4 rounded-full border-2 border-emerald-400 bg-slate-800"></span>
+                </div>
+                <div class="flex items-center gap-1 bg-amber-500/20 border border-amber-400/40 px-2.5 py-1 rounded-full">
+                  <i class="fa-solid fa-bolt text-amber-400 text-xs"></i>
+                  <span class="text-xs font-bold text-amber-200" id="player-energy-display">Energy: 3/3</span>
+                </div>
+              </div>
+
+              <!-- Action Buttons -->
+              <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+                <button id="btn-attack" onclick="triggerPlayerAttack()" class="flex-1 sm:flex-initial bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-slate-950 font-tcg font-bold text-sm px-4 py-2.5 rounded-xl shadow-lg transition active:scale-95 flex items-center justify-center gap-1.5">
+                  <i class="fa-solid fa-burst"></i> SERANG (Jawab Soal)
+                </button>
+                <button id="btn-auto" onclick="toggleAutoBattle()" class="bg-sky-500/30 hover:bg-sky-500/50 border border-sky-400/50 text-sky-100 font-bold text-xs px-3 py-2.5 rounded-xl transition">
+                  AUTO: <span id="auto-status">OFF</span>
+                </button>
+                <button id="btn-end-turn" onclick="playerEndTurn()" class="bg-slate-700 hover:bg-slate-600 border border-slate-500 text-white font-bold text-xs px-3 py-2.5 rounded-xl transition">
+                  END TURN
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Panel: Battle Log & Quick Formula Hint (4 cols on lg) -->
+          <div class="lg:col-span-4 flex flex-col gap-4">
+            <!-- Battle Log -->
+            <div class="bg-white rounded-3xl p-4 shadow-lg border border-slate-200 flex-1 flex flex-col max-h-[380px] lg:max-h-[540px]">
+              <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-slate-100">
+                <h3 class="font-bold text-slate-800 flex items-center gap-2">
+                  <i class="fa-solid fa-scroll text-indigo-500"></i> Battle Log
+                </h3>
+                <span class="text-[11px] font-semibold text-slate-400">Real-time</span>
+              </div>
+              <div id="battle-log-list" class="flex-1 overflow-y-auto space-y-2 text-xs pr-1">
+                <!-- Log items injected via JS -->
+              </div>
+            </div>
+
+            <!-- Mini Cheat Sheet Card -->
+            <div class="bg-gradient-to-br from-indigo-50 to-purple-50 rounded-2xl p-4 border border-indigo-200 text-xs">
+              <div class="font-bold text-indigo-900 mb-1.5 flex items-center gap-1.5">
+                <i class="fa-solid fa-lightbulb text-amber-500"></i> Kartu Rumus Cepat
+              </div>
+              <ul class="space-y-1 text-slate-700">
+                <li>• <strong>A ∪ B</strong>: Gabungan semua anggota A & B</li>
+                <li>• <strong>A ∩ B</strong>: Irisan (anggota yang sama)</li>
+                <li>• <strong>A − B</strong>: Anggota A yang bukan anggota B</li>
+                <li>• <strong>Translasi T(a,b)</strong>: P(x,y) → P'(x+a, y+b)</li>
+                <li>• <strong>Kurva y=f(x)</strong> → y = f(x − a) + b</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 2: TUJUAN PEMBELAJARAN                                       -->
+    <!-- ================================================================ -->
+    <section id="tab-tujuan" class="tab-panel hidden max-w-4xl mx-auto">
+      <div class="bg-white/95 rounded-3xl p-6 sm:p-8 shadow-xl border border-rose-100">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 mb-6 border-b border-slate-100">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full bg-rose-100 text-rose-700 text-xs font-extrabold mb-2">
+              <i class="fa-solid fa-scroll mr-1"></i> QUEST PEMBELAJARAN • MATEMATIKA WAJIB XI
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-slate-800">Tujuan Pembelajaran</h2>
+          </div>
+          <button onclick="switchTab('materi')" class="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-tcg font-bold px-6 py-3 rounded-2xl shadow-lg transition transform hover:scale-105 flex items-center justify-center gap-2">
+            <span>START LEARNING</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+
+        <p class="text-slate-600 font-medium mb-5">
+          Setelah mengikuti pembelajaran interaktif berbasis GHO TCG ini, peserta didik diharapkan mampu:
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-6">
+          <div class="flex items-start gap-3.5 p-4 rounded-2xl bg-indigo-50/70 border border-indigo-100">
+            <div class="w-8 h-8 rounded-xl bg-indigo-600 text-white font-tcg font-bold flex items-center justify-center shrink-0">1</div>
+            <p class="text-sm font-semibold text-slate-700">Memahami pengertian dan konsep dasar himpunan dalam matematika.</p>
+          </div>
+          <div class="flex items-start gap-3.5 p-4 rounded-2xl bg-sky-50/70 border border-sky-100">
+            <div class="w-8 h-8 rounded-xl bg-sky-600 text-white font-tcg font-bold flex items-center justify-center shrink-0">2</div>
+            <p class="text-sm font-semibold text-slate-700">Mengidentifikasi anggota dan bukan anggota suatu himpunan secara tepat.</p>
+          </div>
+          <div class="flex items-start gap-3.5 p-4 rounded-2xl bg-purple-50/70 border border-purple-100">
+            <div class="w-8 h-8 rounded-xl bg-purple-600 text-white font-tcg font-bold flex items-center justify-center shrink-0">3</div>
+            <p class="text-sm font-semibold text-slate-700">Memahami operasi gabungan, irisan, selisih, dan komplemen himpunan.</p>
+          </div>
+          <div class="flex items-start gap-3.5 p-4 rounded-2xl bg-pink-50/70 border border-pink-100">
+            <div class="w-8 h-8 rounded-xl bg-pink-600 text-white font-tcg font-bold flex items-center justify-center shrink-0">4</div>
+            <p class="text-sm font-semibold text-slate-700">Menyelesaikan permasalahan matematika kontekstual menggunakan diagram Venn.</p>
+          </div>
+          <div class="flex items-start gap-3.5 p-4 rounded-2xl bg-amber-50/70 border border-amber-100">
+            <div class="w-8 h-8 rounded-xl bg-amber-500 text-white font-tcg font-bold flex items-center justify-center shrink-0">5</div>
+            <p class="text-sm font-semibold text-slate-700">Memahami konsep translasi (pergeseran) pada titik dan fungsi.</p>
+          </div>
+          <div class="flex items-start gap-3.5 p-4 rounded-2xl bg-emerald-50/70 border border-emerald-100">
+            <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white font-tcg font-bold flex items-center justify-center shrink-0">6</div>
+            <p class="text-sm font-semibold text-slate-700">Menentukan persamaan dan hasil translasi grafik suatu fungsi.</p>
+          </div>
+          <div class="sm:col-span-2 flex items-start gap-3.5 p-4 rounded-2xl bg-gradient-to-r from-indigo-50 via-purple-50 to-pink-50 border border-indigo-200">
+            <div class="w-8 h-8 rounded-xl bg-gradient-to-r from-indigo-600 to-pink-600 text-white font-tcg font-bold flex items-center justify-center shrink-0">7</div>
+            <p class="text-sm font-semibold text-slate-800">Menerapkan konsep himpunan dan translasi fungsi dalam menyelesaikan masalah matematika serta duel TCG.</p>
+          </div>
+        </div>
+
+        <div class="text-center">
+          <button onclick="switchTab('materi')" class="w-full sm:w-auto bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 hover:opacity-95 text-white font-tcg font-bold text-lg px-10 py-3.5 rounded-2xl shadow-xl transition">
+            START LEARNING SEKARANG <i class="fa-solid fa-rocket ml-2"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 3: MATERI PEMBELAJARAN (CHAPTER 1 & CHAPTER 2)               -->
+    <!-- ================================================================ -->
+    <section id="tab-materi" class="tab-panel hidden max-w-5xl mx-auto">
+      <!-- Chapter Switcher Pills -->
+      <div class="flex flex-wrap items-center justify-center gap-3 mb-6">
+        <button id="btn-chap-1" onclick="switchChapter(1)" class="px-5 py-3 rounded-2xl font-tcg font-bold text-sm sm:text-base shadow-md transition bg-indigo-600 text-white flex items-center gap-2">
+          <span>CHAPTER 1: HIMPUNAN</span>
+          <span id="badge-chap-1" class="hidden text-xs bg-emerald-400 text-slate-900 px-2 py-0.5 rounded-full">✓ Selesai</span>
+        </button>
+        <button id="btn-chap-2" onclick="switchChapter(2)" class="px-5 py-3 rounded-2xl font-tcg font-bold text-sm sm:text-base shadow-md transition bg-white text-slate-700 hover:bg-indigo-50 flex items-center gap-2">
+          <span>CHAPTER 2: TRANSLASI FUNGSI</span>
+          <span id="badge-chap-2" class="hidden text-xs bg-emerald-400 text-slate-900 px-2 py-0.5 rounded-full">✓ Selesai</span>
+        </button>
+      </div>
+
+      <!-- ==================== CHAPTER 1 CONTENT ==================== -->
+      <div id="chapter-1-content" class="space-y-6">
+        <!-- Section A: Pengertian Himpunan -->
+        <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-md border border-slate-200/80">
+          <span class="text-xs font-extrabold text-indigo-600 uppercase tracking-wider">Bagian A</span>
+          <h3 class="text-xl sm:text-2xl font-bold text-slate-800 mb-3">Pengertian & Notasi Himpunan</h3>
+          <p class="text-sm sm:text-base text-slate-600 leading-relaxed mb-4">
+            <strong>Himpunan</strong> adalah kumpulan benda atau objek yang dapat didefinisikan dengan jelas sehingga dapat diketahui dengan pasti apakah suatu objek termasuk anggota himpunan tersebut atau tidak.
+          </p>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            <div class="bg-indigo-50/70 p-4 rounded-2xl border border-indigo-100">
+              <h4 class="font-bold text-indigo-900 mb-2">Anggota & Bukan Anggota</h4>
+              <ul class="space-y-1.5 text-slate-700">
+                <li>• Simbol <strong>∈</strong> artinya "elemen / anggota dari". Contoh: <code class="bg-white px-1.5 py-0.5 rounded font-bold">2 ∈ {2, 4, 6}</code></li>
+                <li>• Simbol <strong>∉</strong> artinya "bukan anggota dari". Contoh: <code class="bg-white px-1.5 py-0.5 rounded font-bold">5 ∉ {2, 4, 6}</code></li>
+                <li>• <strong>Kardinalitas n(A)</strong> adalah banyaknya anggota himpunan A.</li>
+              </ul>
+            </div>
+            <div class="bg-purple-50/70 p-4 rounded-2xl border border-purple-100">
+              <h4 class="font-bold text-purple-900 mb-2">Himpunan Khusus & Cara Menyatakan</h4>
+              <ul class="space-y-1.5 text-slate-700">
+                <li>• <strong>Himpunan Kosong (∅ atau { })</strong>: Himpunan yang tidak memiliki anggota.</li>
+                <li>• <strong>Himpunan Semesta (S)</strong>: Himpunan seluruh objek yang sedang dibicarakan.</li>
+                <li>• <strong>Notasi Pembentuk</strong>: <code class="bg-white px-1.5 py-0.5 rounded font-bold">A = {x | x &lt; 6, x ∈ Bilangan Asli}</code> = {1, 2, 3, 4, 5}.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section B & C: Operasi Himpunan + Interactive Venn Diagram -->
+        <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-md border border-slate-200/80">
+          <span class="text-xs font-extrabold text-pink-600 uppercase tracking-wider">Bagian B & C • Lab Interaktif</span>
+          <h3 class="text-xl sm:text-2xl font-bold text-slate-800 mb-2">Operasi Himpunan & Diagram Venn Interaktif</h3>
+          <p class="text-sm text-slate-600 mb-4">
+            Diketahui Himpunan Semesta <strong>S = {1, 2, 3, 4, 5, 6, 7, 8}</strong>, <strong>A = {1, 2, 3, 4}</strong>, dan <strong>B = {3, 4, 5, 6}</strong>. Klik tombol operasi di bawah untuk melihat daerah arsiran pada Diagram Venn!
+          </p>
+
+          <!-- Operation Buttons -->
+          <div class="flex flex-wrap gap-2 mb-5">
+            <button onclick="setVennOp('union')" class="venn-op-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow transition">Gabungan (A ∪ B)</button>
+            <button onclick="setVennOp('intersect')" class="venn-op-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-indigo-50 transition">Irisan (A ∩ B)</button>
+            <button onclick="setVennOp('diffAB')" class="venn-op-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-indigo-50 transition">Selisih (A − B)</button>
+            <button onclick="setVennOp('diffBA')" class="venn-op-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-indigo-50 transition">Selisih (B − A)</button>
+            <button onclick="setVennOp('compA')" class="venn-op-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-indigo-50 transition">Komplemen (Aᶜ)</button>
+            <button onclick="setVennOp('compUnion')" class="venn-op-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-indigo-50 transition">(A ∪ B)ᶜ</button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+            <!-- Interactive SVG Venn Diagram -->
+            <div class="md:col-span-7 bg-slate-50 rounded-2xl p-4 border border-slate-200 flex justify-center">
+              <svg id="venn-svg" viewBox="0 0 360 220" class="w-full max-w-md h-auto">
+                <defs>
+                  <!-- Clip paths for Venn regions -->
+                  <clipPath id="clip-A">
+                    <circle cx="145" cy="115" r="68" />
+                  </clipPath>
+                  <clipPath id="clip-B">
+                    <circle cx="215" cy="115" r="68" />
+                  </clipPath>
+                </defs>
+
+                <!-- Universal Set Box S -->
+                <rect id="venn-rect-S" x="10" y="10" width="340" height="200" rx="16" fill="#ffffff" stroke="#64748b" stroke-width="2.5" />
+                <text x="24" y="34" font-weight="bold" font-size="14" fill="#334155">S</text>
+
+                <!-- Circle A Base -->
+                <circle id="venn-circle-A" cx="145" cy="115" r="68" fill="#818cf8" fill-opacity="0.55" stroke="#4f46e5" stroke-width="2.5" />
+                <!-- Circle B Base -->
+                <circle id="venn-circle-B" cx="215" cy="115" r="68" fill="#818cf8" fill-opacity="0.55" stroke="#db2777" stroke-width="2.5" />
+                <!-- Intersection Highlight Layer -->
+                <circle id="venn-intersect-layer" cx="215" cy="115" r="68" clip-path="url(#clip-A)" fill="transparent" />
+
+                <!-- Labels A & B -->
+                <text x="102" y="55" font-weight="bold" font-size="15" fill="#312e81">A</text>
+                <text x="248" y="55" font-weight="bold" font-size="15" fill="#831843">B</text>
+
+                <!-- Elements inside A - B -->
+                <text x="108" y="108" font-weight="bold" font-size="14" fill="#1e293b">1</text>
+                <text x="108" y="132" font-weight="bold" font-size="14" fill="#1e293b">2</text>
+
+                <!-- Elements inside A ∩ B -->
+                <text x="175" y="108" font-weight="bold" font-size="14" fill="#1e293b">3</text>
+                <text x="175" y="132" font-weight="bold" font-size="14" fill="#1e293b">4</text>
+
+                <!-- Elements inside B - A -->
+                <text x="240" y="108" font-weight="bold" font-size="14" fill="#1e293b">5</text>
+                <text x="240" y="132" font-weight="bold" font-size="14" fill="#1e293b">6</text>
+
+                <!-- Elements outside A U B -->
+                <text x="42" y="185" font-weight="bold" font-size="14" fill="#475569">7</text>
+                <text x="305" y="185" font-weight="bold" font-size="14" fill="#475569">8</text>
+              </svg>
+            </div>
+
+            <!-- Explanation Panel for Active Operation -->
+            <div class="md:col-span-5 bg-indigo-50/80 rounded-2xl p-5 border border-indigo-200">
+              <div class="text-xs font-extrabold text-indigo-600 uppercase mb-1">Hasil Operasi</div>
+              <h4 id="venn-op-title" class="text-xl font-bold text-slate-800 mb-2">Gabungan (A ∪ B)</h4>
+              <p id="venn-op-desc" class="text-sm text-slate-600 mb-3">
+                Himpunan yang anggotanya terdiri dari seluruh anggota A atau anggota B.
+              </p>
+              <div class="bg-white p-3 rounded-xl border border-indigo-100">
+                <div class="text-xs text-slate-500 font-semibold">Himpunan Hasil:</div>
+                <div id="venn-op-result" class="text-base font-extrabold text-indigo-700 mt-0.5">{1, 2, 3, 4, 5, 6}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section D: Sifat Operasi Himpunan & Contoh Soal -->
+        <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-md border border-slate-200/80">
+          <span class="text-xs font-extrabold text-emerald-600 uppercase tracking-wider">Bagian D</span>
+          <h3 class="text-xl sm:text-2xl font-bold text-slate-800 mb-3">Sifat Operasi Himpunan & Contoh Pembahasan</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5 text-xs sm:text-sm">
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+              <strong class="text-indigo-700 block mb-1">1. Sifat Komutatif</strong>
+              A ∪ B = B ∪ A &nbsp;|&nbsp; A ∩ B = B ∩ A
+            </div>
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+              <strong class="text-indigo-700 block mb-1">2. Sifat Asosiatif</strong>
+              (A ∪ B) ∪ C = A ∪ (B ∪ C)<br/>(A ∩ B) ∩ C = A ∩ (B ∩ C)
+            </div>
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+              <strong class="text-indigo-700 block mb-1">3. Sifat Distributif</strong>
+              A ∪ (B ∩ C) = (A ∪ B) ∩ (A ∪ C)<br/>A ∩ (B ∪ C) = (A ∩ B) ∪ (A ∩ C)
+            </div>
+            <div class="p-3.5 rounded-2xl bg-rose-50 border border-rose-200">
+              <strong class="text-rose-700 block mb-1">4. Hukum De Morgan</strong>
+              (A ∪ B)ᶜ = Aᶜ ∩ Bᶜ<br/>(A ∩ B)ᶜ = Aᶜ ∪ Bᶜ
+            </div>
+          </div>
+
+          <!-- Worked Example -->
+          <div class="bg-amber-50/80 border border-amber-200 rounded-2xl p-4 sm:p-5">
+            <div class="font-bold text-amber-900 mb-2"><i class="fa-solid fa-star text-amber-500 mr-1.5"></i>Contoh Soal & Pembahasan Langkah demi Langkah:</div>
+            <p class="text-sm text-slate-800 font-semibold mb-2">
+              Dari 40 siswa kelas XI, 25 siswa gemar Matematika, 20 siswa gemar Fisika, dan 10 siswa gemar keduanya. Berapa banyak siswa yang tidak gemar keduanya?
+            </p>
+            <div class="text-xs sm:text-sm text-slate-700 space-y-1 bg-white p-3.5 rounded-xl border border-amber-100">
+              <p><strong>Langkah 1:</strong> Diketahui n(S) = 40, n(M) = 25, n(F) = 20, dan irisan n(M ∩ F) = 10.</p>
+              <p><strong>Langkah 2:</strong> Hitung gabungan gemar Matematika atau Fisika:<br/>n(M ∪ F) = n(M) + n(F) − n(M ∩ F) = 25 + 20 − 10 = <strong>35 siswa</strong>.</p>
+              <p><strong>Langkah 3:</strong> Siswa yang tidak gemar keduanya = n(S) − n(M ∪ F) = 40 − 35 = <strong>5 siswa</strong>.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Complete Chapter 1 Reward Button -->
+        <div class="text-center pt-2">
+          <button id="btn-complete-chap1" onclick="completeChapter(1)" class="bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-tcg font-bold text-base sm:text-lg px-8 py-3.5 rounded-2xl shadow-lg transition transform hover:scale-105">
+            <i class="fa-solid fa-circle-check mr-2"></i> Selesaikan Chapter 1 (+30 GHO & +50 EXP)
+          </button>
+        </div>
+      </div>
+
+      <!-- ==================== CHAPTER 2 CONTENT ==================== -->
+      <div id="chapter-2-content" class="hidden space-y-6">
+        <!-- Section A, B, C: Pengertian & Rumus Translasi -->
+        <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-md border border-slate-200/80">
+          <span class="text-xs font-extrabold text-sky-600 uppercase tracking-wider">Bagian A, B & C</span>
+          <h3 class="text-xl sm:text-2xl font-bold text-slate-800 mb-3">Konsep & Rumus Translasi Fungsi</h3>
+          <p class="text-sm sm:text-base text-slate-600 leading-relaxed mb-4">
+            <strong>Translasi (Pergeseran)</strong> adalah transformasi geometri yang memindahkan setiap titik atau grafik fungsi dengan jarak dan arah tertentu tanpa mengubah bentuk maupun ukurannya.
+          </p>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            <div class="bg-sky-50/80 p-4 rounded-2xl border border-sky-200">
+              <h4 class="font-bold text-sky-900 mb-2">1. Translasi Titik oleh T(a, b)</h4>
+              <p class="text-slate-700 mb-2">Jika titik <strong>P(x, y)</strong> ditranslasikan oleh vektor <strong>T(a, b)</strong>, maka bayangannya adalah:</p>
+              <div class="bg-white py-2 px-3 rounded-xl font-extrabold text-center text-sky-700 border border-sky-100">
+                P'(x + a, y + b)
+              </div>
+              <p class="text-xs text-slate-500 mt-2">• a &gt; 0 geser ke kanan, a &lt; 0 geser ke kiri.<br/>• b &gt; 0 geser ke atas, b &lt; 0 geser ke bawah.</p>
+            </div>
+
+            <div class="bg-indigo-50/80 p-4 rounded-2xl border border-indigo-200">
+              <h4 class="font-bold text-indigo-900 mb-2">2. Translasi Grafik Fungsi y = f(x)</h4>
+              <ul class="space-y-1.5 text-slate-700 text-xs sm:text-sm">
+                <li>• <strong>Translasi Horizontal sejauh a</strong>: <code class="bg-white px-1.5 py-0.5 rounded font-bold text-indigo-700">y = f(x − a)</code></li>
+                <li>• <strong>Translasi Vertikal sejauh b</strong>: <code class="bg-white px-1.5 py-0.5 rounded font-bold text-indigo-700">y = f(x) + b</code></li>
+                <li>• <strong>Translasi Gabungan T(a, b)</strong>: <code class="bg-white px-1.5 py-0.5 rounded font-bold text-rose-600">y = f(x − a) + b</code></li>
+              </ul>
+              <p class="text-xs text-slate-500 mt-2">*Perhatikan tanda pada <strong>(x − a)</strong>: geser kanan (+a) ditulis (x − a), geser kiri (−a) ditulis (x + a).</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section D: Interactive Coordinate Graph Simulator -->
+        <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-md border border-slate-200/80">
+          <span class="text-xs font-extrabold text-purple-600 uppercase tracking-wider">Bagian D • Simulator Grafik Interaktif</span>
+          <h3 class="text-xl sm:text-2xl font-bold text-slate-800 mb-2">Eksplorasi Pergeseran Grafik Fungsi</h3>
+          <p class="text-sm text-slate-600 mb-4">
+            Pilih jenis fungsi dasar lalu geser slider horizontal (<strong>a</strong>) dan vertikal (<strong>b</strong>) untuk melihat perubahan kurva asli (biru putus-putus) menjadi kurva bayangan (merah muda solid)!
+          </p>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+            <!-- Canvas Coordinate Plane -->
+            <div class="lg:col-span-7 bg-slate-50 rounded-2xl p-3 border border-slate-200">
+              <canvas id="translation-canvas" class="w-full h-64 sm:h-72 rounded-xl bg-white border border-slate-100"></canvas>
+            </div>
+
+            <!-- Sliders & Live Equation -->
+            <div class="lg:col-span-5 space-y-4 bg-slate-50 p-4 sm:p-5 rounded-2xl border border-slate-200">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Pilih Fungsi Dasar f(x):</label>
+                <div class="grid grid-cols-3 gap-1.5">
+                  <button onclick="setTransFunc('quadratic')" class="trans-func-btn py-2 px-2 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow">Kuadrat x²</button>
+                  <button onclick="setTransFunc('linear')" class="trans-func-btn py-2 px-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200">Linear 2x</button>
+                  <button onclick="setTransFunc('abs')" class="trans-func-btn py-2 px-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200">Mutlak |x|</button>
+                </div>
+              </div>
+
+              <!-- Slider a (Horizontal) -->
+              <div>
+                <div class="flex justify-between text-xs font-bold mb-1">
+                  <span class="text-indigo-700">Geser Horizontal (a):</span>
+                  <span id="val-trans-a" class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800">2</span>
+                </div>
+                <input id="slider-trans-a" type="range" min="-5" max="5" step="1" value="2" oninput="updateTranslationGraph()" class="w-full accent-indigo-600 cursor-pointer" />
+                <div class="flex justify-between text-[10px] text-slate-400"><span>-5 (Kiri)</span><span>0</span><span>+5 (Kanan)</span></div>
+              </div>
+
+              <!-- Slider b (Vertical) -->
+              <div>
+                <div class="flex justify-between text-xs font-bold mb-1">
+                  <span class="text-rose-700">Geser Vertikal (b):</span>
+                  <span id="val-trans-b" class="px-2 py-0.5 rounded bg-rose-100 text-rose-800">1</span>
+                </div>
+                <input id="slider-trans-b" type="range" min="-5" max="5" step="1" value="1" oninput="updateTranslationGraph()" class="w-full accent-rose-600 cursor-pointer" />
+                <div class="flex justify-between text-[10px] text-slate-400"><span>-5 (Bawah)</span><span>0</span><span>+5 (Atas)</span></div>
+              </div>
+
+              <!-- Live Output Equation -->
+              <div class="bg-white p-3.5 rounded-xl border border-indigo-200 space-y-1">
+                <div class="text-[11px] font-bold text-slate-400">VEKTOR TRANSLASI: <span id="trans-vec-label" class="text-slate-700">T(2, 1)</span></div>
+                <div class="text-xs text-slate-600">Fungsi Awal: <strong id="trans-orig-eq" class="text-indigo-600">y = x²</strong></div>
+                <div class="text-sm text-slate-800">Hasil Translasi: <strong id="trans-new-eq" class="text-rose-600">y = (x − 2)² + 1</strong></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Worked Example Chapter 2 -->
+          <div class="mt-5 bg-sky-50/80 border border-sky-200 rounded-2xl p-4 sm:p-5">
+            <div class="font-bold text-sky-900 mb-2"><i class="fa-solid fa-star text-amber-500 mr-1.5"></i>Contoh Soal & Pembahasan Langkah demi Langkah:</div>
+            <p class="text-sm text-slate-800 font-semibold mb-2">
+              Tentukan bayangan persamaan garis <strong>y = 3x − 2</strong> jika ditranslasikan oleh <strong>T(4, −5)</strong>!
+            </p>
+            <div class="text-xs sm:text-sm text-slate-700 space-y-1 bg-white p-3.5 rounded-xl border border-sky-100">
+              <p><strong>Langkah 1:</strong> Gunakan rumus translasi fungsi <code class="font-bold">y = f(x − a) + b</code> dengan a = 4 dan b = −5.</p>
+              <p><strong>Langkah 2:</strong> Substitusikan (x − 4) ke variabel x pada fungsi awal, lalu tambahkan (−5):<br/>
+              y = 3(x − 4) − 2 + (−5)</p>
+              <p><strong>Langkah 3:</strong> Sederhanakan bentuk aljabarnya:<br/>
+              y = 3x − 12 − 2 − 5 = <strong>3x − 19</strong>.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Complete Chapter 2 Reward Button -->
+        <div class="text-center pt-2">
+          <button id="btn-complete-chap2" onclick="completeChapter(2)" class="bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-tcg font-bold text-base sm:text-lg px-8 py-3.5 rounded-2xl shadow-lg transition transform hover:scale-105">
+            <i class="fa-solid fa-circle-check mr-2"></i> Selesaikan Chapter 2 (+30 GHO & +50 EXP)
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 4: LATIHAN MATEMATIKA (EVALUASI)                             -->
+    <!-- ================================================================ -->
+    <section id="tab-latihan" class="tab-panel hidden max-w-3xl mx-auto">
+      <!-- Quiz Setup Menu -->
+      <div id="quiz-lobby" class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border border-emerald-100 text-center">
+        <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-extrabold mb-2">
+          MODE EVALUASI & RANKING
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-bold text-slate-800 mb-2">Latihan Soal Matematika Wajib XI</h2>
+        <p class="text-sm text-slate-600 max-w-lg mx-auto mb-6">
+          Pilih topik latihan (10 soal acak per sesi). Dapatkan Rank <strong>S, A, B, C, atau D</strong> beserta hadiah hingga <strong>30 GHO Tokens</strong>!
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+          <button onclick="startQuiz('himpunan')" class="p-5 rounded-2xl border-2 border-indigo-200 bg-indigo-50/60 hover:border-indigo-500 hover:bg-indigo-50 transition text-left">
+            <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center mb-3">
+              <i class="fa-solid fa-diagram-venn"></i>
+            </div>
+            <h3 class="font-bold text-slate-800 text-base">Submateri 1: Himpunan</h3>
+            <p class="text-xs text-slate-500 mt-1">10 Soal Operasi, Kardinalitas & Diagram Venn</p>
+          </button>
+
+          <button onclick="startQuiz('translasi')" class="p-5 rounded-2xl border-2 border-sky-200 bg-sky-50/60 hover:border-sky-500 hover:bg-sky-50 transition text-left">
+            <div class="w-10 h-10 rounded-xl bg-sky-600 text-white flex items-center justify-center mb-3">
+              <i class="fa-solid fa-chart-line"></i>
+            </div>
+            <h3 class="font-bold text-slate-800 text-base">Submateri 2: Translasi</h3>
+            <p class="text-xs text-slate-500 mt-1">10 Soal Translasi Titik & Persamaan Kurva</p>
+          </button>
+
+          <button onclick="startQuiz('campuran')" class="p-5 rounded-2xl border-2 border-purple-200 bg-purple-50/60 hover:border-purple-500 hover:bg-purple-50 transition text-left">
+            <div class="w-10 h-10 rounded-xl bg-purple-600 text-white flex items-center justify-center mb-3">
+              <i class="fa-solid fa-shuffle"></i>
+            </div>
+            <h3 class="font-bold text-slate-800 text-base">Ujian Campuran</h3>
+            <p class="text-xs text-slate-500 mt-1">10 Soal Kombinasi Himpunan & Translasi Fungsi</p>
+          </button>
+        </div>
+
+        <div class="bg-slate-50 rounded-2xl p-3.5 text-xs text-slate-600 border border-slate-200">
+          <strong>Kriteria Rank & Reward:</strong> Rank S (95–100): +30 GHO | Rank A (85–94): +25 GHO | Rank B (75–84): +20 GHO | Rank C (60–74): +15 GHO | Rank D (&lt;60): +10 GHO
+        </div>
+      </div>
+
+      <!-- Active Quiz Container -->
+      <div id="quiz-active" class="hidden bg-white rounded-3xl p-5 sm:p-8 shadow-xl border border-slate-200">
+        <!-- Progress Header -->
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-extrabold text-indigo-600 uppercase" id="quiz-topic-label">TOPIK: HIMPUNAN</span>
+          <span class="text-xs font-bold bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full">
+            Skor Sementara: <span id="quiz-live-score">0</span>
+          </span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden mb-5">
+          <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all duration-300" style="width: 10%"></div>
+        </div>
+
+        <!-- Question Number & Text -->
+        <div class="mb-5">
+          <span class="text-xs font-bold text-slate-400" id="quiz-q-number">Soal 1 dari 10</span>
+          <h3 id="quiz-q-text" class="text-base sm:text-lg font-bold text-slate-800 mt-1 leading-snug"></h3>
+        </div>
+
+        <!-- Options A-D -->
+        <div id="quiz-options" class="space-y-2.5 mb-5"></div>
+
+        <!-- Immediate Explanation Box (Shown after answering) -->
+        <div id="quiz-explanation-box" class="hidden rounded-2xl p-4 mb-5 border text-sm">
+          <div id="quiz-feedback-title" class="font-bold mb-1"></div>
+          <p id="quiz-feedback-desc" class="text-slate-700 text-xs sm:text-sm"></p>
+        </div>
+
+        <!-- Next Button -->
+        <div class="flex justify-end">
+          <button id="btn-quiz-next" onclick="nextQuizQuestion()" class="hidden bg-indigo-600 hover:bg-indigo-700 text-white font-tcg font-bold px-6 py-2.5 rounded-xl shadow transition">
+            Soal Berikutnya <i class="fa-solid fa-arrow-right ml-1"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Quiz Result Summary -->
+      <div id="quiz-result" class="hidden bg-white rounded-3xl p-6 sm:p-8 shadow-xl border border-indigo-100 text-center">
+        <div class="inline-flex items-center justify-center w-20 h-20 rounded-3xl bg-gradient-to-tr from-amber-400 to-orange-500 text-white font-tcg font-extrabold text-4xl shadow-lg mb-3" id="quiz-final-rank">
+          S
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-bold text-slate-800 mb-1">Latihan Selesai!</h2>
+        <p class="text-slate-500 text-sm mb-5" id="quiz-result-subtitle">Luar biasa, Trainer!</p>
+
+        <div class="grid grid-cols-3 gap-3 max-w-md mx-auto mb-6">
+          <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200">
+            <div class="text-xs text-slate-500">Nilai Akhir</div>
+            <div class="text-xl font-extrabold text-indigo-600" id="quiz-final-percent">100%</div>
+          </div>
+          <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200">
+            <div class="text-xs text-slate-500">Jawaban Benar</div>
+            <div class="text-xl font-extrabold text-emerald-600" id="quiz-final-correct">10/10</div>
+          </div>
+          <div class="bg-amber-50 p-3 rounded-2xl border border-amber-200">
+            <div class="text-xs text-amber-700">Reward</div>
+            <div class="text-xl font-extrabold text-amber-600" id="quiz-final-reward">+30 GHO</div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap justify-center gap-3">
+          <button onclick="resetQuizLobby()" class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-tcg font-bold shadow transition">
+            Latihan Lagi
+          </button>
+          <button onclick="switchTab('battle')" class="px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-tcg font-bold shadow transition">
+            Uji Kemampuan di Battle!
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 5: REFLEKSI PEMBELAJARAN                                     -->
+    <!-- ================================================================ -->
+    <section id="tab-refleksi" class="tab-panel hidden max-w-3xl mx-auto">
+      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border border-sky-100">
+        <span class="inline-block px-3 py-1 rounded-full bg-sky-100 text-sky-700 text-xs font-extrabold mb-2">
+          JURNAL REFLEKSI TRAINER
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-bold text-slate-800 mb-2">Refleksi Pembelajaran</h2>
+        <p class="text-sm text-slate-600 mb-6">
+          Tuliskan pemahamanmu setelah mempelajari materi dan bertanding di GHO TCG. Kirim refleksi untuk mendapatkan <strong>+20 GHO Tokens</strong> & <strong>+30 EXP</strong>!
+        </p>
+
+        <form id="reflection-form" onsubmit="submitReflection(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">1. Apa yang telah kamu pelajari mengenai operasi himpunan?</label>
+            <textarea id="ref-q1" rows="2" required placeholder="Contoh: Saya memahami cara mencari gabungan, irisan, dan selisih dua himpunan..." class="w-full rounded-xl border border-slate-300 p-3 text-sm focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none"></textarea>
+          </div>
+
+          <div>
+            <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">2. Apa perbedaan utama antara gabungan (A ∪ B) dan irisan (A ∩ B)?</label>
+            <textarea id="ref-q2" rows="2" required placeholder="Jelaskan dengan bahasamu sendiri..." class="w-full rounded-xl border border-slate-300 p-3 text-sm focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none"></textarea>
+          </div>
+
+          <div>
+            <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">3. Bagaimana cara menentukan hasil translasi suatu fungsi y = f(x) oleh T(a, b)?</label>
+            <textarea id="ref-q3" rows="2" required placeholder="Tuliskan aturan pergeseran x dan y..." class="w-full rounded-xl border border-slate-300 p-3 text-sm focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none"></textarea>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">4. Materi apa yang paling mudah kamu pahami?</label>
+              <input id="ref-q4" type="text" required placeholder="Misal: Diagram Venn / Translasi Titik" class="w-full rounded-xl border border-slate-300 p-3 text-sm focus:ring-2 focus:ring-sky-500 outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">5. Materi apa yang masih sulit kamu pahami?</label>
+              <input id="ref-q5" type="text" required placeholder="Misal: Hukum De Morgan / Translasi Kurva" class="w-full rounded-xl border border-slate-300 p-3 text-sm focus:ring-2 focus:ring-sky-500 outline-none" />
+            </div>
+          </div>
+
+          <!-- Scale 1-5 -->
+          <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200">
+            <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-2">
+              6. Seberapa besar metode belajar menggunakan GHO TCG membantumu memahami matematika? (Skala 1–5)
+            </label>
+            <div class="flex items-center justify-between gap-2 max-w-md">
+              <label class="flex-1 cursor-pointer">
+                <input type="radio" name="ref-scale" value="1" class="peer sr-only" required />
+                <div class="text-center py-2.5 rounded-xl border border-slate-300 bg-white peer-checked:bg-sky-600 peer-checked:text-white peer-checked:border-sky-600 font-bold text-sm transition">1</div>
+              </label>
+              <label class="flex-1 cursor-pointer">
+                <input type="radio" name="ref-scale" value="2" class="peer sr-only" />
+                <div class="text-center py-2.5 rounded-xl border border-slate-300 bg-white peer-checked:bg-sky-600 peer-checked:text-white peer-checked:border-sky-600 font-bold text-sm transition">2</div>
+              </label>
+              <label class="flex-1 cursor-pointer">
+                <input type="radio" name="ref-scale" value="3" class="peer sr-only" />
+                <div class="text-center py-2.5 rounded-xl border border-slate-300 bg-white peer-checked:bg-sky-600 peer-checked:text-white peer-checked:border-sky-600 font-bold text-sm transition">3</div>
+              </label>
+              <label class="flex-1 cursor-pointer">
+                <input type="radio" name="ref-scale" value="4" class="peer sr-only" />
+                <div class="text-center py-2.5 rounded-xl border border-slate-300 bg-white peer-checked:bg-sky-600 peer-checked:text-white peer-checked:border-sky-600 font-bold text-sm transition">4</div>
+              </label>
+              <label class="flex-1 cursor-pointer">
+                <input type="radio" name="ref-scale" value="5" checked class="peer sr-only" />
+                <div class="text-center py-2.5 rounded-xl border border-slate-300 bg-white peer-checked:bg-sky-600 peer-checked:text-white peer-checked:border-sky-600 font-bold text-sm transition">5</div>
+              </label>
+            </div>
+            <div class="flex justify-between text-[11px] text-slate-400 max-w-md mt-1">
+              <span>Kurang Membantu</span>
+              <span>Sangat Membantu!</span>
+            </div>
+          </div>
+
+          <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-600 hover:to-indigo-700 text-white font-tcg font-bold text-base sm:text-lg shadow-lg transition">
+            SUBMIT REFLECTION (+20 GHO)
+          </button>
+        </form>
+
+        <!-- Appreciation Banner -->
+        <div id="reflection-thanks" class="hidden mt-5 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm flex items-center gap-3">
+          <i class="fa-solid fa-heart-circle-check text-2xl text-emerald-600"></i>
+          <div>
+            <div class="font-bold">Terima kasih atas refleksimu, Trainer!</div>
+            <div class="text-xs text-emerald-700">Jurnal pembelajaranmu telah tersimpan di profil. Terus tingkatkan kemampuan matematikamu!</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 6: CARD COLLECTION (CARD DEX)                                -->
+    <!-- ================================================================ -->
+    <section id="tab-collection" class="tab-panel hidden max-w-6xl mx-auto">
+      <div class="bg-white/95 rounded-3xl p-5 sm:p-7 shadow-xl border border-purple-100">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 mb-6 border-b border-slate-100">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full bg-purple-100 text-purple-700 text-xs font-extrabold mb-1">
+              GHO CARD DEX • KOSMETIK SKIN
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-slate-800">Koleksi Skin Kartu</h2>
+            <p class="text-xs sm:text-sm text-slate-500">Skin mengubah tampilan visual kartu monstermu di arena tanpa memengaruhi statistik battle (Fair Play).</p>
+          </div>
+
+          <!-- Progress Counter -->
+          <div class="bg-purple-50 border border-purple-200 px-4 py-2.5 rounded-2xl flex items-center gap-3">
+            <i class="fa-solid fa-layer-group text-purple-600 text-xl"></i>
+            <div>
+              <div class="text-[11px] font-bold text-purple-600 uppercase">Terkoleksi</div>
+              <div class="font-tcg font-bold text-lg text-slate-800" id="collection-counter">1 / 8 Skin</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filters: Search & Rarity -->
+        <div class="flex flex-col sm:flex-row gap-3 mb-6">
+          <div class="relative flex-1">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+            <input id="collection-search" type="text" oninput="renderCollection()" placeholder="Cari nama skin..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-purple-500 outline-none" />
+          </div>
+          <select id="collection-rarity-filter" onchange="renderCollection()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 bg-white outline-none">
+            <option value="ALL">Semua Rarity</option>
+            <option value="Common">Common</option>
+            <option value="Rare">Rare</option>
+            <option value="Epic">Epic</option>
+            <option value="Legendary">Legendary</option>
+            <option value="Mythic">Mythic</option>
+          </select>
+        </div>
+
+        <!-- Grid of Skin Cards -->
+        <div id="collection-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 7: GACHA / GHO CARD PACK                                     -->
+    <!-- ================================================================ -->
+    <section id="tab-gacha" class="tab-panel hidden max-w-5xl mx-auto">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Booster Pack Opener (7 cols) -->
+        <div class="lg:col-span-7 bg-gradient-to-b from-indigo-950 via-purple-950 to-slate-900 rounded-3xl p-6 sm:p-8 text-white shadow-2xl border-2 border-purple-400/40 text-center flex flex-col justify-between relative overflow-hidden">
+          <div class="absolute inset-0 opacity-15 pointer-events-none" style="background-image: radial-gradient(#fbbf24 1px, transparent 1px); background-size: 24px 24px;"></div>
+
+          <div class="relative z-10">
+            <span class="inline-block px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400/50 text-amber-300 text-xs font-extrabold tracking-wider mb-2">
+              BOOSTER PACK SERIES 01
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-white mb-1">GHO CARD PACK</h2>
+            <p class="text-xs sm:text-sm text-purple-200 mb-6">Buka Booster Pack untuk mendapatkan Skin Kartu eksklusif dengan efek visual memukau!</p>
+
+            <!-- Interactive 3D-style Booster Pack Visual -->
+            <div class="flex justify-center my-4">
+              <div id="booster-pack-visual" onclick="pullGacha(1)" class="cursor-pointer w-48 sm:w-56 h-72 rounded-2xl bg-gradient-to-br from-amber-400 via-pink-500 to-indigo-600 p-1.5 shadow-[0_0_35px_rgba(236,72,153,0.5)] anim-float transition transform hover:scale-105 select-none">
+                <div class="w-full h-full rounded-xl bg-slate-950/90 flex flex-col items-center justify-between p-4 border border-white/20 relative overflow-hidden">
+                  <!-- Pack Top Crimp -->
+                  <div class="w-full h-3 bg-gradient-to-r from-amber-300 via-yellow-500 to-amber-300 rounded-sm opacity-80"></div>
+                  
+                  <div class="text-center my-auto">
+                    <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-tr from-indigo-500 to-pink-500 flex items-center justify-center shadow-lg mb-3">
+                      <i class="fa-solid fa-dragon text-3xl text-amber-300"></i>
+                    </div>
+                    <div class="font-tcg font-extrabold text-xl bg-gradient-to-r from-amber-200 via-pink-200 to-sky-200 bg-clip-text text-transparent">
+                      GHO TCG
+                    </div>
+                    <div class="text-[10px] tracking-widest text-purple-300 uppercase mt-0.5">Math Monster Skins</div>
+                    <div class="mt-3 inline-block px-2.5 py-1 rounded-full bg-white/10 text-[10px] font-bold text-amber-300">
+                      Klik Pack untuk 1x Pull!
+                    </div>
+                  </div>
+
+                  <!-- Pack Bottom Crimp -->
+                  <div class="w-full h-3 bg-gradient-to-r from-amber-300 via-yellow-500 to-amber-300 rounded-sm opacity-80"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pull Buttons -->
+          <div class="relative z-10 grid grid-cols-2 gap-3 mt-4">
+            <button onclick="pullGacha(1)" class="py-3.5 px-4 rounded-2xl bg-gradient-to-r from-sky-400 to-indigo-500 hover:from-sky-500 hover:to-indigo-600 text-white font-tcg font-bold shadow-lg transition active:scale-95 flex flex-col items-center">
+              <span class="text-sm sm:text-base">1x PULL PACK</span>
+              <span class="text-xs text-sky-100 flex items-center gap-1 mt-0.5">
+                <i class="fa-solid fa-coins text-amber-300"></i> 100 GHO
+              </span>
+            </button>
+            <button onclick="pullGacha(10)" class="py-3.5 px-4 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-500 to-pink-500 hover:opacity-95 text-slate-950 font-tcg font-bold shadow-lg transition active:scale-95 flex flex-col items-center">
+              <span class="text-sm sm:text-base">10x PULL PACK</span>
+              <span class="text-xs text-slate-900 font-extrabold flex items-center gap-1 mt-0.5">
+                <i class="fa-solid fa-coins text-amber-950"></i> 900 GHO (Hemat 100!)
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Drop Rates & Gacha History (5 cols) -->
+        <div class="lg:col-span-5 flex flex-col gap-5">
+          <!-- Drop Rate Transparency -->
+          <div class="bg-white rounded-3xl p-5 shadow-md border border-slate-200">
+            <h3 class="font-bold text-slate-800 mb-3 flex items-center gap-2">
+              <i class="fa-solid fa-percent text-pink-500"></i> Probabilitas Rarity (Transparan)
+            </h3>
+            <div class="space-y-2 text-xs font-bold">
+              <div class="flex items-center justify-between p-2 rounded-xl bg-slate-100 text-slate-700">
+                <span>Common (Classic / Pastel)</span>
+                <span>50%</span>
+              </div>
+              <div class="flex items-center justify-between p-2 rounded-xl bg-sky-50 text-sky-700 border border-sky-200">
+                <span>Rare (Holo Prism / Neon)</span>
+                <span>30%</span>
+              </div>
+              <div class="flex items-center justify-between p-2 rounded-xl bg-purple-50 text-purple-700 border border-purple-200">
+                <span>Epic (Golden Foil / Galaxy)</span>
+                <span>15%</span>
+              </div>
+              <div class="flex items-center justify-between p-2 rounded-xl bg-pink-50 text-pink-700 border border-pink-200">
+                <span>Legendary (Rainbow Chromatic)</span>
+                <span>4%</span>
+              </div>
+              <div class="flex items-center justify-between p-2 rounded-xl bg-amber-50 text-amber-700 border border-amber-300">
+                <span>Mythic (Celestial Dragon)</span>
+                <span>1%</span>
+              </div>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-3">
+              *Skin duplikat otomatis dikonversi menjadi kompensasi <strong>25–250 GHO Tokens</strong> sesuai rarity.
+            </p>
+          </div>
+
+          <!-- Gacha History -->
+          <div class="bg-white rounded-3xl p-5 shadow-md border border-slate-200 flex-1 flex flex-col max-h-64">
+            <h3 class="font-bold text-slate-800 mb-2.5 flex items-center gap-2">
+              <i class="fa-solid fa-clock-rotate-left text-indigo-500"></i> Riwayat Gacha Terakhir
+            </h3>
+            <div id="gacha-history-list" class="flex-1 overflow-y-auto space-y-1.5 text-xs pr-1">
+              <p class="text-slate-400 italic">Belum ada riwayat pembukaan pack.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 8: PROFILE DAN PROGRESS                                      -->
+    <!-- ================================================================ -->
+    <section id="tab-profile" class="tab-panel hidden max-w-5xl mx-auto">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Trainer ID Card (5 cols) -->
+        <div class="lg:col-span-5 bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-600 rounded-3xl p-6 text-white shadow-xl flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="text-xs font-extrabold tracking-widest uppercase bg-white/20 px-3 py-1 rounded-full">GHO TRAINER CARD</span>
+              <span class="font-tcg font-bold text-sm">KELAS XI</span>
+            </div>
+
+            <div class="flex items-center gap-4 mb-5">
+              <div class="w-16 h-16 rounded-2xl bg-white/20 backdrop-blur border-2 border-white/50 flex items-center justify-center text-3xl shadow-inner">
+                🧑‍🎓
+              </div>
+              <div class="flex-1">
+                <div class="flex items-center gap-2">
+                  <h2 id="profile-username-display" class="text-2xl font-bold">Trainer XI</h2>
+                  <button onclick="editTrainerName()" class="text-xs bg-white/20 hover:bg-white/30 p-1.5 rounded-lg transition" title="Ubah Nama">
+                    <i class="fa-solid fa-pen"></i>
+                  </button>
+                </div>
+                <div class="text-xs text-indigo-100 mt-0.5" id="profile-rank-title">Novice Math Duelist</div>
+              </div>
+            </div>
+
+            <!-- Level & EXP Progress -->
+            <div class="bg-black/20 rounded-2xl p-4 mb-4">
+              <div class="flex justify-between text-xs font-bold mb-1.5">
+                <span>Level <span id="profile-level">1</span></span>
+                <span><span id="profile-exp">0</span> / <span id="profile-exp-next">100</span> EXP</span>
+              </div>
+              <div class="w-full h-3 bg-white/20 rounded-full overflow-hidden">
+                <div id="profile-exp-bar" class="h-full bg-amber-400 rounded-full transition-all duration-300" style="width: 20%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 text-center">
+            <div class="bg-white/15 rounded-2xl p-3">
+              <div class="text-xs text-indigo-100">Total GHO Tokens</div>
+              <div class="font-tcg font-bold text-xl text-amber-300" id="profile-tokens">150</div>
+            </div>
+            <div class="bg-white/15 rounded-2xl p-3">
+              <div class="text-xs text-indigo-100">Skin Terkoleksi</div>
+              <div class="font-tcg font-bold text-xl text-pink-200" id="profile-skins-count">1 / 8</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Statistics & Achievements (7 cols) -->
+        <div class="lg:col-span-7 space-y-5">
+          <!-- Battle & Learning Stats Grid -->
+          <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-md border border-slate-200">
+            <h3 class="font-bold text-slate-800 mb-4 flex items-center gap-2">
+              <i class="fa-solid fa-chart-simple text-indigo-600"></i> Statistik Belajar & Pertandingan
+            </h3>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+                <div class="text-xs text-slate-500">Total Pertandingan</div>
+                <div class="text-xl font-extrabold text-slate-800" id="stat-matches">0</div>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200">
+                <div class="text-xs text-emerald-700">Total Kemenangan</div>
+                <div class="text-xl font-extrabold text-emerald-700" id="stat-wins">0</div>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-sky-50 border border-sky-200">
+                <div class="text-xs text-sky-700">Win Rate</div>
+                <div class="text-xl font-extrabold text-sky-700" id="stat-winrate">0%</div>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-purple-50 border border-purple-200">
+                <div class="text-xs text-purple-700">Nilai Latihan Tertinggi</div>
+                <div class="text-xl font-extrabold text-purple-700" id="stat-high-quiz">0%</div>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 sm:col-span-2">
+                <div class="text-xs text-amber-700">Progres Materi Selesai</div>
+                <div class="text-sm font-extrabold text-amber-800 mt-1" id="stat-chapters">Belum ada chapter selesai</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Achievements List -->
+          <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-md border border-slate-200">
+            <h3 class="font-bold text-slate-800 mb-3 flex items-center gap-2">
+              <i class="fa-solid fa-trophy text-amber-500"></i> Achievement Trainer
+            </h3>
+            <div id="achievements-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MODAL 1: BATTLE QUESTION MODAL ==================== -->
+  <div id="modal-battle-question" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl max-w-xl w-full p-5 sm:p-7 shadow-2xl border-4 border-indigo-500 anim-pop-in">
+      <!-- Top Row: Category & Countdown Timer -->
+      <div class="flex items-center justify-between mb-3">
+        <span id="bq-category" class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 text-xs font-extrabold uppercase">
+          OPERASI HIMPUNAN
+        </span>
+        <div class="flex items-center gap-1.5 bg-rose-100 text-rose-700 px-3 py-1 rounded-full font-tcg font-bold text-sm">
+          <i class="fa-solid fa-stopwatch"></i>
+          <span id="bq-timer">30</span>s
+        </div>
+      </div>
+
+      <!-- Timer Bar -->
+      <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mb-4">
+        <div id="bq-timer-bar" class="h-full bg-rose-500 transition-all duration-1000 linear" style="width: 100%"></div>
+      </div>
+
+      <!-- Optional Visual Mini Diagram inside Question -->
+      <div id="bq-visual-container" class="hidden mb-3 flex justify-center bg-slate-50 p-2.5 rounded-2xl border border-slate-200"></div>
+
+      <!-- Question Text -->
+      <h3 id="bq-question-text" class="text-base sm:text-lg font-bold text-slate-800 mb-4 leading-snug"></h3>
+
+      <!-- 4 Options (A, B, C, D) -->
+      <div id="bq-options" class="grid grid-cols-1 gap-2.5"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: BENCH SWITCH MODAL ==================== -->
+  <div id="modal-bench-switch" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl text-center anim-pop-in">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-2xl mb-3">
+        <i class="fa-solid fa-heart-crack"></i>
+      </div>
+      <h3 class="text-xl font-bold text-slate-800 mb-1">Kartu Aktifmu Kalah!</h3>
+      <p class="text-xs sm:text-sm text-slate-600 mb-4">Pilih kartu monster dari Bench untuk maju ke arena pertarungan:</p>
+      <div id="bench-switch-options" class="grid grid-cols-2 gap-3"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: BATTLE END (VICTORY / DEFEAT) ==================== -->
+  <div id="modal-battle-end" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl text-center anim-pop-in border-4 border-amber-400">
+      <div id="be-icon" class="w-20 h-20 mx-auto rounded-full bg-amber-100 text-amber-500 flex items-center justify-center text-4xl mb-4 shadow-inner">
+        <i class="fa-solid fa-trophy"></i>
+      </div>
+      <h2 id="be-title" class="text-3xl font-extrabold text-slate-800 mb-1">VICTORY!</h2>
+      <p id="be-subtitle" class="text-sm text-slate-600 mb-5">Kamu berhasil mengalahkan seluruh kartu lawan!</p>
+
+      <div id="be-rewards-box" class="bg-amber-50 border border-amber-200 rounded-2xl p-4 mb-6 flex justify-around">
+        <div>
+          <div class="text-xs text-amber-700 font-bold">GHO Tokens</div>
+          <div id="be-reward-tokens" class="font-tcg font-extrabold text-2xl text-amber-600">+40 GHO</div>
+        </div>
+        <div class="w-px bg-amber-200"></div>
+        <div>
+          <div class="text-xs text-indigo-700 font-bold">Trainer EXP</div>
+          <div id="be-reward-exp" class="font-tcg font-extrabold text-2xl text-indigo-600">+60 EXP</div>
+        </div>
+      </div>
+
+      <button onclick="closeBattleEndModal()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:opacity-95 text-white font-tcg font-bold text-base shadow-lg">
+        KEMBALI KE LOBI ARENA
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 4: GACHA REVEAL MODAL ==================== -->
+  <div id="modal-gacha-reveal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+    <div class="max-w-4xl w-full bg-slate-900 border-2 border-amber-400/50 rounded-3xl p-5 sm:p-8 text-white text-center shadow-2xl my-auto">
+      <span class="inline-block px-3 py-1 rounded-full bg-amber-400/20 text-amber-300 text-xs font-extrabold mb-2">
+        HASIL PEMBUKAAN GHO CARD PACK
+      </span>
+      <h2 class="text-2xl sm:text-3xl font-bold mb-5">Selamat, Trainer!</h2>
+
+      <div id="gacha-reveal-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 sm:gap-4 mb-6 justify-center">
+        <!-- Pulled cards injected here -->
+      </div>
+
+      <button onclick="closeGachaModal()" class="px-8 py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-tcg font-bold text-base shadow-lg hover:opacity-95">
+        SIMPAN KE KOLEKSI
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 5: SKIN CARD DETAIL & EQUIP ==================== -->
+  <div id="modal-skin-detail" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl text-center anim-pop-in">
+      <div class="flex justify-between items-center mb-3">
+        <span id="sd-rarity-badge" class="px-3 py-1 rounded-full text-xs font-extrabold uppercase bg-purple-100 text-purple-700">EPIC</span>
+        <button onclick="closeSkinDetailModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Preview Card -->
+      <div id="sd-card-preview" class="w-48 mx-auto mb-4"></div>
+
+      <h3 id="sd-name" class="text-xl font-bold text-slate-800">Golden Foil Skin</h3>
+      <p id="sd-desc" class="text-xs text-slate-500 mt-1 mb-5">Lapisan emas berkilau mewah untuk kartu monstermu.</p>
+
+      <div id="sd-action-area"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 6: EDIT TRAINER USERNAME ==================== -->
+  <div id="modal-edit-name" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl anim-pop-in">
+      <h3 class="text-lg font-bold text-slate-800 mb-2">Ubah Nama Trainer</h3>
+      <input id="input-trainer-name" type="text" maxlength="18" placeholder="Masukkan nama baru..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm mb-4 focus:ring-2 focus:ring-indigo-500 outline-none" />
+      <div class="flex justify-end gap-2">
+        <button onclick="document.getElementById('modal-edit-name').classList.add('hidden')" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Batal</button>
+        <button onclick="saveTrainerName()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
+  <script>
+    /* ========================================================================
+       1. DATA & STATE MANAGEMENT (LOCALSTORAGE PERSISTENCE)
+       ======================================================================== */
+    const STORAGE_KEY = 'gho_tcg_math_xi_v1';
+
+    const DEFAULT_STATE = {
+      username: 'Trainer XI',
+      tokens: 150,
+      level: 1,
+      exp: 0,
+      lastDailyLogin: '',
+      ownedSkins: ['classic'],
+      equippedSkin: 'classic',
+      chaptersCompleted: [],
+      matchesPlayed: 0,
+      matchesWon: 0,
+      highestQuizScore: 0,
+      reflectionDone: false,
+      gachaHistory: []
+    };
+
+    let appState = loadState();
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          return { ...DEFAULT_STATE, ...JSON.parse(saved) };
+        }
+      } catch (e) {
+        console.warn('Gagal memuat state:', e);
+      }
+      return { ...DEFAULT_STATE };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.warn('Gagal menyimpan state:', e);
+      }
+      updateGlobalUI();
+    }
+
+    /* ========================================================================
+       2. CATALOG: MONSTERS (SVG ART) & CARD SKINS
+       ======================================================================== */
+    const MONSTERS = [
+      {
+        id: 'setra',
+        name: 'Setra',
+        element: 'Himpunan',
+        badgeColor: 'bg-indigo-100 text-indigo-700',
+        skill: 'Union Surge (A ∪ B)',
+        svg: `<svg viewBox="0 0 120 90" class="w-full h-20 mx-auto">
+                <circle cx="48" cy="48" r="26" fill="#6366f1" opacity="0.8"/>
+                <circle cx="72" cy="48" r="26" fill="#ec4899" opacity="0.8"/>
+                <circle cx="44" cy="44" r="4" fill="#fff"/><circle cx="76" cy="44" r="4" fill="#fff"/>
+                <circle cx="45" cy="44" r="2" fill="#0f172a"/><circle cx="75" cy="44" r="2" fill="#0f172a"/>
+                <path d="M54 56 Q60 63 66 56" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
+                <polygon points="35,24 44,12 50,25" fill="#4f46e5"/>
+                <polygon points="85,24 76,12 70,25" fill="#db2777"/>
+              </svg>`
+      },
+      {
+        id: 'vennix',
+        name: 'Vennix',
+        element: 'Himpunan',
+        badgeColor: 'bg-purple-100 text-purple-700',
+        skill: 'Intersect Beam (A ∩ B)',
+        svg: `<svg viewBox="0 0 120 90" class="w-full h-20 mx-auto">
+                <ellipse cx="60" cy="52" rx="30" ry="24" fill="#8b5cf6"/>
+                <polygon points="36,36 28,16 48,30" fill="#a78bfa"/>
+                <polygon points="84,36 92,16 72,30" fill="#a78bfa"/>
+                <circle cx="49" cy="48" r="5" fill="#fef08a"/>
+                <circle cx="71" cy="48" r="5" fill="#fef08a"/>
+                <circle cx="49" cy="48" r="2.5" fill="#1e1b4b"/>
+                <circle cx="71" cy="48" r="2.5" fill="#1e1b4b"/>
+                <polygon points="56,57 64,57 60,63" fill="#f472b6"/>
+              </svg>`
+      },
+      {
+        id: 'transla',
+        name: 'Transla',
+        element: 'Fungsi',
+        badgeColor: 'bg-sky-100 text-sky-700',
+        skill: 'Vector Shift T(a,b)',
+        svg: `<svg viewBox="0 0 120 90" class="w-full h-20 mx-auto">
+                <rect x="34" y="28" width="52" height="42" rx="14" fill="#0ea5e9"/>
+                <path d="M22 48 L34 48 M86 48 L98 48" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+                <polygon points="98,48 91,43 91,53" fill="#38bdf8"/>
+                <circle cx="48" cy="46" r="5" fill="#fff"/>
+                <circle cx="72" cy="46" r="5" fill="#fff"/>
+                <circle cx="49" cy="46" r="2.5" fill="#0f172a"/>
+                <circle cx="73" cy="46" r="2.5" fill="#0f172a"/>
+                <rect x="52" y="56" width="16" height="4" rx="2" fill="#bae6fd"/>
+              </svg>`
+      },
+      {
+        id: 'parabolix',
+        name: 'Parabolix',
+        element: 'Fungsi',
+        badgeColor: 'bg-amber-100 text-amber-800',
+        skill: 'Quadratic Flare f(x−a)+b',
+        svg: `<svg viewBox="0 0 120 90" class="w-full h-20 mx-auto">
+                <path d="M30 22 Q60 88 90 22" stroke="#f59e0b" stroke-width="14" fill="none" stroke-linecap="round"/>
+                <circle cx="60" cy="54" r="18" fill="#fbbf24"/>
+                <circle cx="53" cy="50" r="4" fill="#1e293b"/>
+                <circle cx="67" cy="50" r="4" fill="#1e293b"/>
+                <path d="M55 60 Q60 65 65 60" stroke="#92400e" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+              </svg>`
+      },
+      {
+        id: 'morgana',
+        name: 'DeMorgana',
+        element: 'Himpunan',
+        badgeColor: 'bg-rose-100 text-rose-700',
+        skill: 'Complement Nova (A ∪ B)ᶜ',
+        svg: `<svg viewBox="0 0 120 90" class="w-full h-20 mx-auto">
+                <polygon points="60,14 92,68 28,68" fill="#f43f5e"/>
+                <circle cx="60" cy="50" r="14" fill="#ffe4e6"/>
+                <circle cx="55" cy="48" r="3" fill="#881337"/>
+                <circle cx="65" cy="48" r="3" fill="#881337"/>
+                <path d="M55 56 L65 56" stroke="#881337" stroke-width="2.5" stroke-linecap="round"/>
+              </svg>`
+      },
+      {
+        id: 'vectora',
+        name: 'Vectora',
+        element: 'Fungsi',
+        badgeColor: 'bg-emerald-100 text-emerald-700',
+        skill: 'Axis Glide y = f(x) + b',
+        svg: `<svg viewBox="0 0 120 90" class="w-full h-20 mx-auto">
+                <polygon points="60,16 88,45 60,74 32,45" fill="#10b981"/>
+                <circle cx="52" cy="44" r="4" fill="#fff"/>
+                <circle cx="68" cy="44" r="4" fill="#fff"/>
+                <circle cx="52" cy="44" r="2" fill="#064e3b"/>
+                <circle cx="68" cy="44" r="2" fill="#064e3b"/>
+                <path d="M54 54 Q60 59 66 54" stroke="#fff" stroke-width="2.5" fill="none"/>
+              </svg>`
+      }
+    ];
+
+    const SKINS = [
+      { id: 'classic', name: 'Classic Skin', rarity: 'Common', cssClass: 'skin-classic', dupRefund: 25, desc: 'Desain kartu standar bersih dan elegan khas Trainer pemula.' },
+      { id: 'pastel', name: 'Pastel Sparkle', rarity: 'Common', cssClass: 'skin-pastel', dupRefund: 25, desc: 'Gradasi warna pastel cerah yang lembut dan ceria.' },
+      { id: 'holo', name: 'Holo Prism', rarity: 'Rare', cssClass: 'skin-holo', dupRefund: 50, desc: 'Kilauan holografik biru kristal yang memantulkan cahaya.' },
+      { id: 'neon', name: 'Neon Cyber', rarity: 'Rare', cssClass: 'skin-neon', dupRefund: 50, desc: 'Tema gelap futuristik dengan garis tepi neon cyan menyala.' },
+      { id: 'golden', name: 'Golden Foil', rarity: 'Epic', cssClass: 'skin-golden', dupRefund: 100, desc: 'Lapisan kertas emas mewah dengan kilau foil keemasan.' },
+      { id: 'galaxy', name: 'Galaxy Nebula', rarity: 'Epic', cssClass: 'skin-galaxy', dupRefund: 100, desc: 'Nuansa kosmik galaksi ungu dengan aura bintang.' },
+      { id: 'rainbow', name: 'Rainbow Chromatic', rarity: 'Legendary', cssClass: 'skin-rainbow', dupRefund: 180, desc: 'Spektrum pelangi kromatik langka dengan cahaya berpendar.' },
+      { id: 'mythic', name: 'Mythic Celestial Dragon', rarity: 'Mythic', cssClass: 'skin-mythic', dupRefund: 300, desc: 'Skin tertinggi! Aura naga surgawi emas dan crimson yang berdenyut.' }
+    ];
+
+    function getSkinObj(skinId) {
+      return SKINS.find(s => s.id === skinId) || SKINS[0];
+    }
+
+    function getRarityBadgeStyle(rarity) {
+      switch (rarity) {
+        case 'Common': return 'bg-slate-200 text-slate-700';
+        case 'Rare': return 'bg-sky-100 text-sky-700';
+        case 'Epic': return 'bg-purple-100 text-purple-700';
+        case 'Legendary': return 'bg-pink-100 text-pink-700';
+        case 'Mythic': return 'bg-amber-100 text-amber-800 border border-amber-400';
+        default: return 'bg-slate-100 text-slate-700';
+      }
+    }
+
+    /* ========================================================================
+       3. QUESTION BANK (HIMPUNAN & TRANSLASI FUNGSI - CLASS XI)
+       ======================================================================== */
+    const QUESTION_BANK = [
+      // --- EASY / BASIC HIMPUNAN ---
+      {
+        diff: 'easy', topic: 'himpunan',
+        q: 'Diketahui A = {1, 2, 3, 4} dan B = {3, 4, 5, 6}. Tentukan hasil dari A ∩ B (Irisan)!',
+        options: ['{3, 4}', '{1, 2, 3, 4, 5, 6}', '{1, 2}', '{5, 6}'],
+        ans: 0,
+        exp: 'Irisan (A ∩ B) adalah anggota yang sama-sama dimiliki oleh A dan B, yaitu {3, 4}.'
+      },
+      {
+        diff: 'easy', topic: 'himpunan',
+        q: 'Diketahui P = {a, b, c} dan Q = {c, d, e}. Hasil dari gabungan P ∪ Q adalah...',
+        options: ['{c}', '{a, b, c, d, e}', '{a, b}', '{d, e}'],
+        ans: 1,
+        exp: 'Gabungan (P ∪ Q) menggabungkan seluruh anggota himpunan P dan Q menjadi {a, b, c, d, e}.'
+      },
+      {
+        diff: 'easy', topic: 'himpunan',
+        q: 'Jika M = {2, 4, 6, 8} dan N = {4, 8}, maka selisih M − N adalah...',
+        options: ['{4, 8}', '{2, 6}', '{2, 4, 6, 8}', '∅'],
+        ans: 1,
+        exp: 'M − N adalah anggota M yang tidak ada di N. Hilangkan 4 dan 8 dari M sehingga tersisa {2, 6}.'
+      },
+      {
+        diff: 'easy', topic: 'himpunan',
+        q: 'Diketahui S = {1, 2, 3, 4, 5} dan A = {1, 3, 5}. Komplemen himpunan A (Aᶜ) adalah...',
+        options: ['{1, 3, 5}', '{2, 4}', '{1, 2, 3, 4, 5}', '{2, 3, 4}'],
+        ans: 1,
+        exp: 'Komplemen Aᶜ adalah anggota semesta S yang bukan anggota A, yaitu {2, 4}.'
+      },
+      {
+        diff: 'easy', topic: 'himpunan',
+        q: 'Banyaknya anggota (kardinalitas) dari himpunan K = {x | x < 10, x ∈ Bilangan Prima} adalah...',
+        options: ['3', '4', '5', '6'],
+        ans: 1,
+        exp: 'Bilangan prima kurang dari 10 adalah {2, 3, 5, 7}, sehingga n(K) = 4.'
+      },
+      // --- EASY / BASIC TRANSLASI ---
+      {
+        diff: 'easy', topic: 'translasi',
+        q: 'Titik A(2, 3) ditranslasikan oleh T(4, 1). Koordinat bayangan titik A adalah...',
+        options: ['A\'(6, 4)', 'A\'(2, 2)', 'A\'(8, 3)', 'A\'(6, 2)'],
+        ans: 0,
+        exp: 'P\'(x + a, y + b) = A\'(2 + 4, 3 + 1) = A\'(6, 4).'
+      },
+      {
+        diff: 'easy', topic: 'translasi',
+        q: 'Titik B(−1, 5) digeser ke kiri 3 satuan dan ke atas 2 satuan. Bayangan titik B adalah...',
+        options: ['B\'(2, 7)', 'B\'(−4, 7)', 'B\'(−4, 3)', 'B\'(2, 3)'],
+        ans: 1,
+        exp: 'Ke kiri 3 berarti a = −3, ke atas 2 berarti b = +2. Maka B\'(−1 − 3, 5 + 2) = B\'(−4, 7).'
+      },
+      {
+        diff: 'easy', topic: 'translasi',
+        q: 'Grafik fungsi y = x² digeser ke atas sejauh 5 satuan. Persamaan grafik barunya adalah...',
+        options: ['y = x² + 5', 'y = x² − 5', 'y = (x + 5)²', 'y = (x − 5)²'],
+        ans: 0,
+        exp: 'Translasi vertikal ke atas sejauh b = 5 mengubah y = f(x) menjadi y = f(x) + 5 = x² + 5.'
+      },
+      {
+        diff: 'easy', topic: 'translasi',
+        q: 'Grafik fungsi y = f(x) digeser ke kanan sejauh 3 satuan. Bentuk persamaan bayangannya adalah...',
+        options: ['y = f(x + 3)', 'y = f(x − 3)', 'y = f(x) + 3', 'y = f(x) − 3'],
+        ans: 1,
+        exp: 'Pergeseran horizontal ke kanan sejauh a satuan dirumuskan sebagai y = f(x − a), sehingga y = f(x − 3).'
+      },
+      {
+        diff: 'easy', topic: 'translasi',
+        q: 'Jika titik P(4, −2) ditranslasikan oleh T(−4, 2), maka bayangannya berada di titik...',
+        options: ['P\'(0, 0)', 'P\'(8, −4)', 'P\'(0, −4)', 'P\'(8, 0)'],
+        ans: 0,
+        exp: 'P\'(4 + (−4), −2 + 2) = P\'(0, 0).'
+      },
+
+      // --- NORMAL HIMPUNAN ---
+      {
+        diff: 'normal', topic: 'himpunan',
+        visualVenn: true,
+        q: 'Perhatikan Diagram Venn di atas (S={1..8}, A={1,2,3,4}, B={3,4,5,6}). Anggota dari (A ∪ B)ᶜ adalah...',
+        options: ['{7, 8}', '{3, 4}', '{1, 2, 5, 6}', '{1, 2, 7, 8}'],
+        ans: 0,
+        exp: 'A ∪ B = {1, 2, 3, 4, 5, 6}, maka komplemennya (yang berada di luar kedua lingkaran) adalah {7, 8}.'
+      },
+      {
+        diff: 'normal', topic: 'himpunan',
+        q: 'Diketahui S = {1, 2, 3, 4, 5, 6, 7}, A = {1, 2, 3, 4}, dan B = {3, 4, 5}. Hasil dari (A − B)ᶜ adalah...',
+        options: ['{3, 4, 5, 6, 7}', '{1, 2}', '{5, 6, 7}', '{1, 2, 6, 7}'],
+        ans: 0,
+        exp: 'A − B = {1, 2}. Maka komplemennya dalam S adalah anggota S selain 1 dan 2, yaitu {3, 4, 5, 6, 7}.'
+      },
+      {
+        diff: 'normal', topic: 'himpunan',
+        q: 'Dalam suatu kelas terdapat 30 siswa. 18 siswa suka basket, 15 siswa suka futsal, dan 7 siswa suka keduanya. Banyak siswa yang hanya suka basket adalah...',
+        options: ['11 siswa', '18 siswa', '8 siswa', '4 siswa'],
+        ans: 0,
+        exp: 'Siswa yang hanya suka basket = n(Basket) − n(Keduanya) = 18 − 7 = 11 siswa.'
+      },
+      {
+        diff: 'normal', topic: 'himpunan',
+        q: 'Jika A = {x | 1 ≤ x ≤ 5, x ∈ Asli} dan B = {x | x adalah faktor dari 6}, maka n(A ∪ B) adalah...',
+        options: ['6', '5', '7', '4'],
+        ans: 0,
+        exp: 'A = {1, 2, 3, 4, 5} dan B = {1, 2, 3, 6}. Gabungannya A ∪ B = {1, 2, 3, 4, 5, 6} memiliki 6 anggota.'
+      },
+      {
+        diff: 'normal', topic: 'himpunan',
+        q: 'Pernyataan berikut yang ekuivalen dengan Hukum De Morgan (A ∩ B)ᶜ adalah...',
+        options: ['Aᶜ ∪ Bᶜ', 'Aᶜ ∩ Bᶜ', 'A − Bᶜ', '(A ∪ B)ᶜ'],
+        ans: 0,
+        exp: 'Menurut Hukum De Morgan, komplemen dari irisan sama dengan gabungan komplemen: (A ∩ B)ᶜ = Aᶜ ∪ Bᶜ.'
+      },
+
+      // --- NORMAL TRANSLASI ---
+      {
+        diff: 'normal', topic: 'translasi',
+        q: 'Persamaan garis y = 2x + 3 ditranslasikan oleh T(1, −4). Persamaan bayangannya adalah...',
+        options: ['y = 2x − 3', 'y = 2x + 1', 'y = 2x − 1', 'y = 2x + 5'],
+        ans: 0,
+        exp: 'y = 2(x − 1) + 3 − 4 = 2x − 2 + 3 − 4 = 2x − 3.'
+      },
+      {
+        diff: 'normal', topic: 'translasi',
+        q: 'Kurva parabola y = x² − 2x digeser ke kanan 2 satuan dan ke atas 3 satuan. Persamaan kurva barunya adalah...',
+        options: ['y = x² − 6x + 11', 'y = x² + 2x + 3', 'y = x² − 6x + 3', 'y = x² − 2x + 5'],
+        ans: 0,
+        exp: 'y = (x − 2)² − 2(x − 2) + 3 = (x² − 4x + 4) − 2x + 4 + 3 = x² − 6x + 11.'
+      },
+      {
+        diff: 'normal', topic: 'translasi',
+        q: 'Bayangan titik K(a, b) oleh translasi T(−3, 5) adalah K\'(2, 1). Nilai dari a + b adalah...',
+        options: ['1', '5', '−1', '9'],
+        ans: 0,
+        exp: 'a − 3 = 2 ⇒ a = 5. b + 5 = 1 ⇒ b = −4. Jadi a + b = 5 + (−4) = 1.'
+      },
+      {
+        diff: 'normal', topic: 'translasi',
+        q: 'Grafik y = |x + 2| − 3 merupakan hasil translasi grafik y = |x| oleh vektor...',
+        options: ['T(−2, −3)', 'T(2, −3)', 'T(−2, 3)', 'T(2, 3)'],
+        ans: 0,
+        exp: 'Bentuk y = f(x − a) + b = |x − (−2)| + (−3), sehingga a = −2 dan b = −3 ⇒ T(−2, −3).'
+      },
+      {
+        diff: 'normal', topic: 'translasi',
+        q: 'Titik P(3, −1) ditranslasikan berturut-turut oleh T₁(2, 4) dilanjutkan T₂(−1, −2). Bayangan akhirnya adalah...',
+        options: ['P\'\'(4, 1)', 'P\'\'(6, 5)', 'P\'\'(2, −3)', 'P\'\'(5, 3)'],
+        ans: 0,
+        exp: 'Translasi total T = T₁ + T₂ = (2 − 1, 4 − 2) = (1, 2). Maka P\'\'(3 + 1, −1 + 2) = P\'\'(4, 1).'
+      },
+
+      // --- HARD / HOTS ---
+      {
+        diff: 'hard', topic: 'himpunan',
+        q: '[HOTS] Dari 50 peserta seleksi GHO TCG, 32 lolos tes logika, 27 lolos tes strategi, dan 6 gagal keduanya. Banyak peserta yang lolos kedua tes adalah...',
+        options: ['15 orang', '9 orang', '12 orang', '18 orang'],
+        ans: 0,
+        exp: 'Yang lolos minimal satu tes = 50 − 6 = 44. Maka n(L ∩ S) = 32 + 27 − 44 = 15 orang.'
+      },
+      {
+        diff: 'hard', topic: 'translasi',
+        q: '[HOTS] Titik puncak parabola y = x² − 4x + 7 setelah ditranslasikan oleh T(−2, 3) adalah...',
+        options: ['(0, 6)', '(4, 6)', '(0, 0)', '(−2, 3)'],
+        ans: 0,
+        exp: 'Puncak awal y = (x − 2)² + 3 adalah (2, 3). Ditranslasikan T(−2, 3) menjadi (2 − 2, 3 + 3) = (0, 6).'
+      },
+      {
+        diff: 'hard', topic: 'himpunan',
+        q: '[HOTS] Jika A = {x | x² − 5x + 6 = 0} dan B = {x | x² − 3x + 2 = 0}, maka (A − B) ∪ (B − A) adalah...',
+        options: ['{1, 3}', '{2}', '{1, 2, 3}', '∅'],
+        ans: 0,
+        exp: 'A = {2, 3} dan B = {1, 2}. A − B = {3} dan B − A = {1}. Gabungannya adalah {1, 3}.'
+      },
+      {
+        diff: 'hard', topic: 'translasi',
+        q: '[HOTS] Garis g: 3x − 2y = 6 ditranslasikan oleh T(2, −1). Persamaan bayangan garis g adalah...',
+        options: ['3x − 2y = 14', '3x − 2y = −2', '3x − 2y = 8', '3x − 2y = 10'],
+        ans: 0,
+        exp: 'Substitusi x → (x − 2) dan y → (y + 1): 3(x − 2) − 2(y + 1) = 6 ⇒ 3x − 6 − 2y − 2 = 6 ⇒ 3x − 2y = 14.'
+      },
+      {
+        diff: 'hard', topic: 'translasi',
+        q: '[HOTS] Himpunan penyelesaian A = {x | f(x − 1) = 0} untuk f(x) = x² − 4 adalah...',
+        options: ['{−1, 3}', '{−2, 2}', '{1, 5}', '{−3, 1}'],
+        ans: 0,
+        exp: 'f(x − 1) = (x − 1)² − 4 = 0 ⇒ (x − 1)² = 4 ⇒ x − 1 = ±2 ⇒ x = 3 atau x = −1. Jadi A = {−1, 3}.'
+      }
+    ];
+
+    /* ========================================================================
+       4. NAVIGATION & GLOBAL UI UPDATES
+       ======================================================================== */
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      const target = document.getElementById('tab-' + tabId);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.tab === tabId) {
+          btn.classList.add('bg-indigo-600', 'text-white', 'shadow-sm');
+          btn.classList.remove('text-slate-600', 'hover:bg-slate-200/70');
+        } else {
+          btn.classList.remove('bg-indigo-600', 'text-white', 'shadow-sm');
+          btn.classList.add('text-slate-600', 'hover:bg-slate-200/70');
+        }
+      });
+
+      if (tabId === 'materi') {
+        setTimeout(updateTranslationGraph, 50);
+      } else if (tabId === 'collection') {
+        renderCollection();
+      } else if (tabId === 'gacha') {
+        renderGachaHistory();
+      } else if (tabId === 'profile') {
+        renderProfile();
+      }
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-600 text-white border-emerald-400',
+        reward: 'bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-extrabold border-amber-300',
+        error: 'bg-rose-600 text-white border-rose-400',
+        info: 'bg-slate-800 text-white border-slate-600'
+      };
+      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-xl border text-xs sm:text-sm font-bold flex items-center gap-2 anim-pop-in ${colors[type] || colors.info}`;
+      toast.innerHTML = `<span>${msg}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function addTokensAndExp(tokenDelta, expDelta) {
+      appState.tokens = Math.max(0, appState.tokens + tokenDelta);
+      if (expDelta > 0) {
+        appState.exp += expDelta;
+        let needed = appState.level * 100;
+        while (appState.exp >= needed) {
+          appState.exp -= needed;
+          appState.level += 1;
+          needed = appState.level * 100;
+          showToast(`🎉 LEVEL UP! Kamu mencapai Trainer Level ${appState.level}!`, 'reward');
+        }
+      }
+      saveState();
+    }
+
+    function updateGlobalUI() {
+      document.getElementById('header-tokens').textContent = appState.tokens;
+      document.getElementById('header-level').textContent = appState.level;
+      document.getElementById('header-username').textContent = appState.username;
+
+      const expNeeded = appState.level * 100;
+      const expPct = Math.min(100, Math.round((appState.exp / expNeeded) * 100));
+      document.getElementById('header-exp-bar').style.width = `${expPct}%`;
+
+      // Daily login check
+      const today = new Date().toDateString();
+      const btnDaily = document.getElementById('btn-daily-login');
+      const txtDaily = document.getElementById('daily-login-text');
+      if (appState.lastDailyLogin === today) {
+        btnDaily.classList.remove('from-emerald-500', 'to-teal-500');
+        btnDaily.classList.add('bg-slate-200', 'text-slate-500');
+        txtDaily.textContent = 'Login Diklaim ✓';
+      }
+
+      // Lobby skin name
+      const eqSkin = getSkinObj(appState.equippedSkin);
+      document.getElementById('lobby-equipped-skin').textContent = eqSkin.name;
+
+      // Chapter badges
+      if (appState.chaptersCompleted.includes(1)) {
+        document.getElementById('badge-chap-1').classList.remove('hidden');
+        document.getElementById('btn-complete-chap1').innerHTML = '<i class="fa-solid fa-check-double mr-2"></i> Chapter 1 Telah Selesai ✓';
+      }
+      if (appState.chaptersCompleted.includes(2)) {
+        document.getElementById('badge-chap-2').classList.remove('hidden');
+        document.getElementById('btn-complete-chap2').innerHTML = '<i class="fa-solid fa-check-double mr-2"></i> Chapter 2 Telah Selesai ✓';
+      }
+    }
+
+    function claimDailyLogin() {
+      const today = new Date().toDateString();
+      if (appState.lastDailyLogin === today) {
+        showToast('Bonus login harian sudah diklaim hari ini. Kembali lagi besok!', 'info');
+        return;
+      }
+      appState.lastDailyLogin = today;
+      addTokensAndExp(10, 20);
+      showToast('🎁 Bonus Login Harian: +10 GHO Tokens & +20 EXP!', 'reward');
+    }
+
+    /* ========================================================================
+       5. MATERI: CHAPTER SWITCHER, INTERACTIVE VENN & GRAPH SIMULATOR
+       ======================================================================== */
+    function switchChapter(num) {
+      const c1 = document.getElementById('chapter-1-content');
+      const c2 = document.getElementById('chapter-2-content');
+      const b1 = document.getElementById('btn-chap-1');
+      const b2 = document.getElementById('btn-chap-2');
+
+      if (num === 1) {
+        c1.classList.remove('hidden');
+        c2.classList.add('hidden');
+        b1.className = 'px-5 py-3 rounded-2xl font-tcg font-bold text-sm sm:text-base shadow-md transition bg-indigo-600 text-white flex items-center gap-2';
+        b2.className = 'px-5 py-3 rounded-2xl font-tcg font-bold text-sm sm:text-base shadow-md transition bg-white text-slate-700 hover:bg-indigo-50 flex items-center gap-2';
+      } else {
+        c1.classList.add('hidden');
+        c2.classList.remove('hidden');
+        b2.className = 'px-5 py-3 rounded-2xl font-tcg font-bold text-sm sm:text-base shadow-md transition bg-sky-600 text-white flex items-center gap-2';
+        b1.className = 'px-5 py-3 rounded-2xl font-tcg font-bold text-sm sm:text-base shadow-md transition bg-white text-slate-700 hover:bg-indigo-50 flex items-center gap-2';
+        setTimeout(updateTranslationGraph, 40);
+      }
+    }
+
+    function completeChapter(num) {
+      if (appState.chaptersCompleted.includes(num)) {
+        showToast(`Chapter ${num} sudah pernah diselesaikan sebelumnya.`, 'info');
+        return;
+      }
+      appState.chaptersCompleted.push(num);
+      addTokensAndExp(30, 50);
+      showToast(`🎉 Chapter ${num} Selesai! +30 GHO Tokens & +50 EXP!`, 'reward');
+    }
+
+    // Interactive Venn Diagram Logic
+    function setVennOp(op) {
+      const rectS = document.getElementById('venn-rect-S');
+      const circA = document.getElementById('venn-circle-A');
+      const circB = document.getElementById('venn-circle-B');
+      const inter = document.getElementById('venn-intersect-layer');
+
+      const title = document.getElementById('venn-op-title');
+      const desc = document.getElementById('venn-op-desc');
+      const res = document.getElementById('venn-op-result');
+
+      // Reset defaults
+      rectS.setAttribute('fill', '#ffffff');
+      circA.setAttribute('fill', '#ffffff');
+      circA.setAttribute('fill-opacity', '0.85');
+      circB.setAttribute('fill', '#ffffff');
+      circB.setAttribute('fill-opacity', '0.85');
+      inter.setAttribute('fill', 'transparent');
+
+      const shade = '#818cf8';
+      const shade2 = '#f472b6';
+
+      if (op === 'union') {
+        circA.setAttribute('fill', shade); circA.setAttribute('fill-opacity', '0.6');
+        circB.setAttribute('fill', shade); circB.setAttribute('fill-opacity', '0.6');
+        title.textContent = 'Gabungan (A ∪ B)';
+        desc.textContent = 'Seluruh anggota yang berada di himpunan A maupun himpunan B.';
+        res.textContent = '{1, 2, 3, 4, 5, 6}';
+      } else if (op === 'intersect') {
+        inter.setAttribute('fill', shade2);
+        inter.setAttribute('fill-opacity', '0.85');
+        title.textContent = 'Irisan (A ∩ B)';
+        desc.textContent = 'Anggota yang dimiliki bersama oleh himpunan A dan B (bagian tengah).';
+        res.textContent = '{3, 4}';
+      } else if (op === 'diffAB') {
+        circA.setAttribute('fill', shade); circA.setAttribute('fill-opacity', '0.75');
+        circB.setAttribute('fill', '#ffffff'); circB.setAttribute('fill-opacity', '1');
+        title.textContent = 'Selisih (A − B)';
+        desc.textContent = 'Anggota himpunan A yang tidak termasuk dalam himpunan B.';
+        res.textContent = '{1, 2}';
+      } else if (op === 'diffBA') {
+        circB.setAttribute('fill', shade2); circB.setAttribute('fill-opacity', '0.75');
+        circA.setAttribute('fill', '#ffffff'); circA.setAttribute('fill-opacity', '1');
+        title.textContent = 'Selisih (B − A)';
+        desc.textContent = 'Anggota himpunan B yang tidak termasuk dalam himpunan A.';
+        res.textContent = '{5, 6}';
+      } else if (op === 'compA') {
+        rectS.setAttribute('fill', '#bae6fd');
+        circB.setAttribute('fill', '#bae6fd'); circB.setAttribute('fill-opacity', '1');
+        circA.setAttribute('fill', '#ffffff'); circA.setAttribute('fill-opacity', '1');
+        title.textContent = 'Komplemen (Aᶜ)';
+        desc.textContent = 'Seluruh anggota semesta S yang berada di luar lingkaran A.';
+        res.textContent = '{5, 6, 7, 8}';
+      } else if (op === 'compUnion') {
+        rectS.setAttribute('fill', '#fde68a');
+        circA.setAttribute('fill', '#ffffff'); circA.setAttribute('fill-opacity', '1');
+        circB.setAttribute('fill', '#ffffff'); circB.setAttribute('fill-opacity', '1');
+        title.textContent = 'Komplemen Gabungan (A ∪ B)ᶜ';
+        desc.textContent = 'Anggota semesta S yang tidak termasuk A maupun B (di luar kedua lingkaran).';
+        res.textContent = '{7, 8}';
+      }
+
+      // Highlight active button
+      document.querySelectorAll('.venn-op-btn').forEach((btn, idx) => {
+        const keys = ['union', 'intersect', 'diffAB', 'diffBA', 'compA', 'compUnion'];
+        if (keys[idx] === op) {
+          btn.className = 'venn-op-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow transition';
+        } else {
+          btn.className = 'venn-op-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-indigo-50 transition';
+        }
+      });
+    }
+
+    // Interactive Function Translation Canvas Graph
+    let currentTransFunc = 'quadratic';
+
+    function setTransFunc(fnType) {
+      currentTransFunc = fnType;
+      document.querySelectorAll('.trans-func-btn').forEach((btn, idx) => {
+        const types = ['quadratic', 'linear', 'abs'];
+        if (types[idx] === fnType) {
+          btn.className = 'trans-func-btn py-2 px-2 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow';
+        } else {
+          btn.className = 'trans-func-btn py-2 px-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200';
+        }
+      });
+      updateTranslationGraph();
+    }
+
+    function updateTranslationGraph() {
+      const canvas = document.getElementById('translation-canvas');
+      if (!canvas) return;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0) return;
+
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const w = rect.width;
+      const h = rect.height;
+      const a = parseInt(document.getElementById('slider-trans-a').value, 10);
+      const b = parseInt(document.getElementById('slider-trans-b').value, 10);
+
+      document.getElementById('val-trans-a').textContent = a > 0 ? `+${a}` : a;
+      document.getElementById('val-trans-b').textContent = b > 0 ? `+${b}` : b;
+      document.getElementById('trans-vec-label').textContent = `T(${a}, ${b})`;
+
+      // Update equation strings
+      const shiftXStr = a === 0 ? 'x' : (a > 0 ? `(x − ${a})` : `(x + ${Math.abs(a)})`);
+      const shiftYStr = b === 0 ? '' : (b > 0 ? ` + ${b}` : ` − ${Math.abs(b)}`);
+
+      if (currentTransFunc === 'quadratic') {
+        document.getElementById('trans-orig-eq').textContent = 'y = x²';
+        document.getElementById('trans-new-eq').textContent = `y = ${shiftXStr}²${shiftYStr}`;
+      } else if (currentTransFunc === 'linear') {
+        document.getElementById('trans-orig-eq').textContent = 'y = 2x';
+        document.getElementById('trans-new-eq').textContent = `y = 2${shiftXStr}${shiftYStr}`;
+      } else {
+        document.getElementById('trans-orig-eq').textContent = 'y = |x|';
+        document.getElementById('trans-new-eq').textContent = `y = |${shiftXStr.replace(/[()]/g, '')}|${shiftYStr}`;
+      }
+
+      // Draw Grid
+      ctx.clearRect(0, 0, w, h);
+      const cx = w / 2;
+      const cy = h / 2;
+      const scale = Math.min(w, h) / 14; // -7 to +7 range
+
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1;
+      for (let gx = -8; gx <= 8; gx++) {
+        ctx.beginPath();
+        ctx.moveTo(cx + gx * scale, 0);
+        ctx.lineTo(cx + gx * scale, h);
+        ctx.stroke();
+      }
+      for (let gy = -8; gy <= 8; gy++) {
+        ctx.beginPath();
+        ctx.moveTo(0, cy + gy * scale);
+        ctx.lineTo(w, cy + gy * scale);
+        ctx.stroke();
+      }
+
+      // Draw X & Y Axes
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, cy); ctx.lineTo(w, cy);
+      ctx.moveTo(cx, 0); ctx.lineTo(cx, h);
+      ctx.stroke();
+
+      // Axis labels
+      ctx.fillStyle = '#475569';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.fillText('X', w - 14, cy - 6);
+      ctx.fillText('Y', cx + 6, 14);
+
+      function evalBase(x) {
+        if (currentTransFunc === 'quadratic') return x * x;
+        if (currentTransFunc === 'linear') return 2 * x;
+        return Math.abs(x);
+      }
+
+      // Plot Original Curve (Dashed Indigo)
+      ctx.save();
+      ctx.strokeStyle = '#4f46e5';
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath();
+      for (let px = 0; px <= w; px += 2) {
+        const mathX = (px - cx) / scale;
+        const mathY = evalBase(mathX);
+        const py = cy - mathY * scale;
+        if (px === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // Plot Translated Curve (Solid Rose)
+      ctx.save();
+      ctx.strokeStyle = '#e11d48';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      for (let px = 0; px <= w; px += 2) {
+        const mathX = (px - cx) / scale;
+        const mathY = evalBase(mathX - a) + b;
+        const py = cy - mathY * scale;
+        if (px === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // Draw Vertex/Origin Point Shift Marker
+      const origPtX = cx;
+      const origPtY = cy;
+      const newPtX = cx + a * scale;
+      const newPtY = cy - b * scale;
+
+      ctx.fillStyle = '#4f46e5';
+      ctx.beginPath(); ctx.arc(origPtX, origPtY, 4.5, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = '#e11d48';
+      ctx.beginPath(); ctx.arc(newPtX, newPtY, 5.5, 0, Math.PI * 2); ctx.fill();
+    }
+
+    window.addEventListener('resize', () => {
+      if (!document.getElementById('tab-materi').classList.contains('hidden')) {
+        updateTranslationGraph();
+      }
+    });
+
+    /* ========================================================================
+       6. TCG BATTLE ARENA LOGIC
+       ======================================================================== */
+    const DIFF_CONFIG = {
+      easy: { label: 'EASY – Beginner Trainer', time: 30, dmg: 30, hp: 60, rewardTokens: 20, rewardExp: 35 },
+      normal: { label: 'NORMAL – Advanced Trainer', time: 25, dmg: 50, hp: 100, rewardTokens: 40, rewardExp: 60 },
+      hard: { label: 'HARD – Master Trainer', time: 20, dmg: 70, hp: 140, rewardTokens: 70, rewardExp: 100 }
+    };
+
+    let battle = null;
+    let bqTimerInterval = null;
+
+    function createTeam(hpValue, skinId) {
+      const shuffled = [...MONSTERS].sort(() => Math.random() - 0.5).slice(0, 3);
+      return shuffled.map((m, idx) => ({
+        uid: `${m.id}_${idx}_${Date.now()}`,
+        monster: m,
+        maxHp: hpValue,
+        hp: hpValue,
+        skinId: skinId
+      }));
+    }
+
+    function startBattle(diffKey) {
+      const cfg = DIFF_CONFIG[diffKey];
+      const aiRandomSkin = SKINS[Math.floor(Math.random() * SKINS.length)].id;
+
+      battle = {
+        active: true,
+        diffKey: diffKey,
+        cfg: cfg,
+        turn: 'player', // 'player' or 'ai'
+        autoMode: false,
+        energy: 3,
+        playerPoints: 0,
+        aiPoints: 0,
+        playerTeam: createTeam(cfg.hp, appState.equippedSkin),
+        aiTeam: createTeam(cfg.hp, aiRandomSkin),
+        playerActiveIdx: 0,
+        aiActiveIdx: 0,
+        usedQuestionIndices: []
+      };
+
+      document.getElementById('battle-lobby').classList.add('hidden');
+      document.getElementById('battle-arena').classList.remove('hidden');
+      document.getElementById('battle-diff-badge').textContent = cfg.label;
+      document.getElementById('battle-log-list').innerHTML = '';
+      document.getElementById('auto-status').textContent = 'OFF';
+
+      addBattleLog(`⚔️ Pertandingan dimulai! (${cfg.label})`, 'system');
+      addBattleLog(`🎴 Kamu memanggil ${battle.playerTeam[0].monster.name} ke arena!`, 'player');
+      addBattleLog(`🤖 AI memanggil ${battle.aiTeam[0].monster.name} ke arena!`, 'ai');
+
+      renderBattleArena();
+    }
+
+    function quitBattle() {
+      clearInterval(bqTimerInterval);
+      if (battle) battle.active = false;
+      document.getElementById('modal-battle-question').classList.add('hidden');
+      document.getElementById('modal-bench-switch').classList.add('hidden');
+      document.getElementById('battle-arena').classList.add('hidden');
+      document.getElementById('battle-lobby').classList.remove('hidden');
+    }
+
+    function addBattleLog(text, who = 'system') {
+      const list = document.getElementById('battle-log-list');
+      const item = document.createElement('div');
+      const styles = {
+        player: 'bg-indigo-50 border-indigo-200 text-indigo-900',
+        ai: 'bg-rose-50 border-rose-200 text-rose-900',
+        system: 'bg-slate-100 border-slate-200 text-slate-700 font-semibold'
+      };
+      item.className = `p-2.5 rounded-xl border ${styles[who] || styles.system}`;
+      item.textContent = text;
+      list.appendChild(item);
+      list.scrollTop = list.scrollHeight;
+    }
+
+    function renderCardHTML(cardUnit, isSmallBench = false) {
+      const skin = getSkinObj(cardUnit.skinId);
+      const hpPct = Math.max(0, Math.round((cardUnit.hp / cardUnit.maxHp) * 100));
+      const hpBarColor = hpPct > 50 ? 'bg-emerald-500' : (hpPct > 25 ? 'bg-amber-400' : 'bg-rose-500');
+
+      if (isSmallBench) {
+        return `
+          <div class="tcg-card ${skin.cssClass} w-24 sm:w-28 p-2 text-slate-800 ${cardUnit.hp <= 0 ? 'opacity-40 grayscale' : ''}">
+            <div class="flex justify-between items-center text-[10px] font-extrabold card-text-dark">
+              <span class="truncate">${cardUnit.monster.name}</span>
+              <span class="text-rose-600">${cardUnit.hp}HP</span>
+            </div>
+            <div class="my-1 bg-white/70 rounded-lg p-1 card-subbox">
+              <div class="scale-75 -my-3">${cardUnit.monster.svg}</div>
+            </div>
+            <div class="w-full h-1.5 bg-slate-300 rounded-full overflow-hidden">
+              <div class="h-full ${hpBarColor}" style="width: ${hpPct}%"></div>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div id="card-dom-${cardUnit.uid}" class="tcg-card ${skin.cssClass} p-3 text-slate-800 shadow-xl">
+          <!-- Header: Name & HP -->
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="font-tcg font-bold text-sm sm:text-base card-text-dark">${cardUnit.monster.name}</span>
+            <span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-rose-500 text-white shadow-sm">
+              ${cardUnit.hp}/${cardUnit.maxHp} HP
+            </span>
+          </div>
+
+          <!-- HP Progress Bar -->
+          <div class="w-full h-2 bg-slate-300/80 rounded-full overflow-hidden mb-2">
+            <div class="h-full ${hpBarColor} transition-all duration-300" style="width: ${hpPct}%"></div>
+          </div>
+
+          <!-- Monster Illustration Box -->
+          <div class="bg-white/80 rounded-xl p-1.5 mb-2 border border-slate-200/70 card-subbox">
+            ${cardUnit.monster.svg}
+          </div>
+
+          <!-- Element & Skill Footer -->
+          <div class="bg-white/80 rounded-xl p-2 border border-slate-200/70 card-subbox text-left">
+            <div class="flex items-center justify-between mb-0.5">
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${cardUnit.monster.badgeColor}">${cardUnit.monster.element}</span>
+              <span class="text-[10px] font-bold text-amber-600">${battle ? battle.cfg.dmg : 50} DMG</span>
+            </div>
+            <div class="text-[11px] font-bold truncate mt-1">${cardUnit.monster.skill}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderBattleArena() {
+      if (!battle) return;
+
+      // Update Points Orbs
+      for (let i = 1; i <= 3; i++) {
+        const pOrb = document.getElementById(`player-point-${i}`);
+        const aOrb = document.getElementById(`ai-point-${i}`);
+        pOrb.className = i <= battle.playerPoints
+          ? 'w-4 h-4 rounded-full border-2 border-emerald-200 bg-emerald-400 shadow-[0_0_8px_#34d399]'
+          : 'w-4 h-4 rounded-full border-2 border-emerald-400 bg-slate-800';
+        aOrb.className = i <= battle.aiPoints
+          ? 'w-4 h-4 rounded-full border-2 border-rose-200 bg-rose-500 shadow-[0_0_8px_#f43f5e]'
+          : 'w-4 h-4 rounded-full border-2 border-rose-400 bg-slate-800';
+      }
+
+      document.getElementById('player-energy-display').textContent = `Energy: ${battle.energy}/3`;
+
+      // Turn Indicator & Button States
+      const turnBadge = document.getElementById('turn-indicator');
+      const btnAtk = document.getElementById('btn-attack');
+      const btnEnd = document.getElementById('btn-end-turn');
+
+      if (battle.turn === 'player') {
+        turnBadge.textContent = 'GILIRAN KAMU!';
+        turnBadge.className = 'mx-3 px-4 py-1 rounded-full bg-amber-400 text-slate-950 font-tcg font-bold text-xs sm:text-sm shadow-lg';
+        btnAtk.disabled = false;
+        btnAtk.classList.remove('opacity-50', 'cursor-not-allowed');
+        btnEnd.disabled = false;
+      } else {
+        turnBadge.textContent = 'GILIRAN LAWAN (AI)...';
+        turnBadge.className = 'mx-3 px-4 py-1 rounded-full bg-rose-500 text-white font-tcg font-bold text-xs sm:text-sm shadow-lg';
+        btnAtk.disabled = true;
+        btnAtk.classList.add('opacity-50', 'cursor-not-allowed');
+        btnEnd.disabled = true;
+      }
+
+      // Render AI Active & Bench
+      const aiActive = battle.aiTeam[battle.aiActiveIdx];
+      document.getElementById('ai-active-slot').innerHTML = renderCardHTML(aiActive, false);
+
+      const aiBenchHTML = battle.aiTeam
+        .map((c, idx) => idx !== battle.aiActiveIdx ? renderCardHTML(c, true) : '')
+        .join('');
+      document.getElementById('ai-bench-container').innerHTML = aiBenchHTML;
+
+      // Render Player Active & Bench
+      const pActive = battle.playerTeam[battle.playerActiveIdx];
+      document.getElementById('player-active-slot').innerHTML = renderCardHTML(pActive, false);
+
+      const pBenchHTML = battle.playerTeam
+        .map((c, idx) => idx !== battle.playerActiveIdx ? renderCardHTML(c, true) : '')
+        .join('');
+      document.getElementById('player-bench-container').innerHTML = pBenchHTML;
+    }
+
+    function getBattleQuestion() {
+      let pool = QUESTION_BANK.map((q, i) => ({ ...q, idx: i }))
+        .filter(q => q.diff === battle.diffKey && !battle.usedQuestionIndices.includes(q.idx));
+
+      if (pool.length === 0) {
+        battle.usedQuestionIndices = [];
+        pool = QUESTION_BANK.map((q, i) => ({ ...q, idx: i })).filter(q => q.diff === battle.diffKey);
+      }
+      const chosen = pool[Math.floor(Math.random() * pool.length)];
+      battle.usedQuestionIndices.push(chosen.idx);
+      return chosen;
+    }
+
+    function triggerPlayerAttack() {
+      if (!battle || !battle.active || battle.turn !== 'player') return;
+      if (battle.energy <= 0) {
+        showToast('Energy habis! Tekan END TURN untuk memulihkan Energy.', 'info');
+        return;
+      }
+
+      const qObj = getBattleQuestion();
+      openBattleQuestionModal(qObj);
+    }
+
+    function openBattleQuestionModal(qObj) {
+      const modal = document.getElementById('modal-battle-question');
+      modal.classList.remove('hidden');
+
+      document.getElementById('bq-category').textContent =
+        qObj.topic === 'himpunan' ? 'MATERI: HIMPUNAN' : 'MATERI: TRANSLASI FUNGSI';
+      document.getElementById('bq-question-text').textContent = qObj.q;
+
+      // Optional Mini Venn Visual
+      const visBox = document.getElementById('bq-visual-container');
+      if (qObj.visualVenn) {
+        visBox.classList.remove('hidden');
+        visBox.innerHTML = `
+          <svg viewBox="0 0 280 140" class="w-56 h-auto">
+            <rect x="5" y="5" width="270" height="130" rx="10" fill="#fff" stroke="#64748b" stroke-width="2"/>
+            <text x="14" y="22" font-size="11" font-weight="bold">S</text>
+            <circle cx="115" cy="72" r="45" fill="#818cf8" fill-opacity="0.35" stroke="#4f46e5" stroke-width="2"/>
+            <circle cx="165" cy="72" r="45" fill="#f472b6" fill-opacity="0.35" stroke="#db2777" stroke-width="2"/>
+            <text x="82" y="34" font-size="11" font-weight="bold" fill="#312e81">A</text>
+            <text x="190" y="34" font-size="11" font-weight="bold" fill="#831843">B</text>
+            <text x="90" y="75" font-size="11" font-weight="bold">1, 2</text>
+            <text x="133" y="75" font-size="11" font-weight="bold">3, 4</text>
+            <text x="176" y="75" font-size="11" font-weight="bold">5, 6</text>
+            <text x="24" y="122" font-size="11" font-weight="bold">7</text>
+            <text x="244" y="122" font-size="11" font-weight="bold">8</text>
+          </svg>
+        `;
+      } else {
+        visBox.classList.add('hidden');
+        visBox.innerHTML = '';
+      }
+
+      // Render Options
+      const optsContainer = document.getElementById('bq-options');
+      const letters = ['A', 'B', 'C', 'D'];
+      optsContainer.innerHTML = qObj.options.map((opt, idx) => `
+        <button onclick="submitBattleAnswer(${idx}, ${qObj.ans})" class="w-full text-left p-3.5 rounded-2xl border-2 border-slate-200 hover:border-indigo-500 hover:bg-indigo-50 font-semibold text-sm text-slate-800 transition flex items-center gap-3">
+          <span class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-700 font-tcg font-bold flex items-center justify-center shrink-0">${letters[idx]}</span>
+          <span>${opt}</span>
+        </button>
+      `).join('');
+
+      // Start Countdown Timer
+      let timeLeft = battle.cfg.time;
+      const timerEl = document.getElementById('bq-timer');
+      const barEl = document.getElementById('bq-timer-bar');
+      timerEl.textContent = timeLeft;
+      barEl.style.width = '100%';
+
+      clearInterval(bqTimerInterval);
+      bqTimerInterval = setInterval(() => {
+        timeLeft -= 1;
+        timerEl.textContent = Math.max(0, timeLeft);
+        barEl.style.width = `${Math.max(0, (timeLeft / battle.cfg.time) * 100)}%`;
+
+        if (timeLeft <= 0) {
+          clearInterval(bqTimerInterval);
+          submitBattleAnswer(-1, qObj.ans); // Timeout
+        }
+      }, 1000);
+    }
+
+    function submitBattleAnswer(selectedIdx, correctIdx) {
+      clearInterval(bqTimerInterval);
+      document.getElementById('modal-battle-question').classList.add('hidden');
+      if (!battle || !battle.active) return;
+
+      battle.energy = Math.max(0, battle.energy - 1);
+      const pActive = battle.playerTeam[battle.playerActiveIdx];
+      const aiActive = battle.aiTeam[battle.aiActiveIdx];
+
+      if (selectedIdx === correctIdx) {
+        // Correct Answer -> Attack Animation & Damage
+        addBattleLog(`✅ Jawaban BENAR! ${pActive.monster.name} melancarkan ${pActive.monster.skill} (-${battle.cfg.dmg} HP)!`, 'player');
+        
+        const pCardDom = document.getElementById(`card-dom-${pActive.uid}`);
+        const aiCardDom = document.getElementById(`card-dom-${aiActive.uid}`);
+        if (pCardDom) pCardDom.classList.add('anim-attack-up');
+        if (aiCardDom) aiCardDom.classList.add('anim-hit');
+
+        setTimeout(() => {
+          aiActive.hp = Math.max(0, aiActive.hp - battle.cfg.dmg);
+          renderBattleArena();
+
+          if (aiActive.hp <= 0) {
+            battle.playerPoints += 1;
+            addBattleLog(`💥 ${aiActive.monster.name} lawan tumbang! (+1 Poin Kemenangan)`, 'player');
+
+            if (battle.playerPoints >= 3) {
+              finishBattle(true);
+              return;
+            }
+            // AI promotes next living card from bench
+            const nextAiIdx = battle.aiTeam.findIndex(c => c.hp > 0);
+            if (nextAiIdx !== -1) {
+              battle.aiActiveIdx = nextAiIdx;
+              addBattleLog(`🤖 AI mengirim ${battle.aiTeam[nextAiIdx].monster.name} ke arena!`, 'ai');
+            }
+          }
+
+          renderBattleArena();
+          // Pass turn to AI after player's attack
+          setTimeout(startAiTurn, 700);
+        }, 500);
+
+      } else {
+        // Wrong Answer or Timeout -> Attack Misses, AI gets turn
+        const reason = selectedIdx === -1 ? 'Waktu habis!' : 'Jawaban kurang tepat!';
+        addBattleLog(`❌ ${reason} Serangan ${pActive.monster.name} meleset!`, 'player');
+        renderBattleArena();
+        setTimeout(startAiTurn, 700);
+      }
+    }
+
+    function playerEndTurn() {
+      if (!battle || !battle.active || battle.turn !== 'player') return;
+      addBattleLog(`⏭️ Kamu mengakhiri giliran.`, 'player');
+      startAiTurn();
+    }
+
+    function toggleAutoBattle() {
+      if (!battle || !battle.active) return;
+      battle.autoMode = !battle.autoMode;
+      document.getElementById('auto-status').textContent = battle.autoMode ? 'ON' : 'OFF';
+      showToast(`Mode AUTO ${battle.autoMode ? 'Aktif (AI asisten akan membantu menyerang)' : 'Dimatikan'}`, 'info');
+      if (battle.autoMode && battle.turn === 'player') {
+        setTimeout(triggerPlayerAttack, 600);
+      }
+    }
+
+    function startAiTurn() {
+      if (!battle || !battle.active) return;
+      battle.turn = 'ai';
+      renderBattleArena();
+
+      setTimeout(() => {
+        if (!battle || !battle.active) return;
+        const aiActive = battle.aiTeam[battle.aiActiveIdx];
+        const pActive = battle.playerTeam[battle.playerActiveIdx];
+
+        // AI accuracy scales with difficulty
+        const aiHitChance = battle.diffKey === 'easy' ? 0.55 : (battle.diffKey === 'normal' ? 0.72 : 0.85);
+        const aiHits = Math.random() < aiHitChance;
+
+        if (aiHits) {
+          const aiDmg = Math.round(battle.cfg.dmg * 0.85);
+          addBattleLog(`🔥 ${aiActive.monster.name} lawan menyerang ${pActive.monster.name} (-${aiDmg} HP)!`, 'ai');
+
+          const aiCardDom = document.getElementById(`card-dom-${aiActive.uid}`);
+          const pCardDom = document.getElementById(`card-dom-${pActive.uid}`);
+          if (aiCardDom) aiCardDom.classList.add('anim-attack-down');
+          if (pCardDom) pCardDom.classList.add('anim-hit');
+
+          setTimeout(() => {
+            pActive.hp = Math.max(0, pActive.hp - aiDmg);
+            renderBattleArena();
+
+            if (pActive.hp <= 0) {
+              battle.aiPoints += 1;
+              addBattleLog(`💔 ${pActive.monster.name} milikmu tumbang! (+1 Poin untuk AI)`, 'ai');
+
+              if (battle.aiPoints >= 3) {
+                finishBattle(false);
+                return;
+              }
+              // Prompt player to pick Bench Card
+              openBenchSwitchModal();
+              return;
+            }
+
+            // Back to player turn
+            battle.turn = 'player';
+            battle.energy = Math.min(3, battle.energy + 1);
+            renderBattleArena();
+            if (battle.autoMode) setTimeout(triggerPlayerAttack, 800);
+          }, 500);
+        } else {
+          addBattleLog(`🛡️ Serangan ${aiActive.monster.name} lawan berhasil kamu hindari!`, 'ai');
+          battle.turn = 'player';
+          battle.energy = Math.min(3, battle.energy + 1);
+          renderBattleArena();
+          if (battle.autoMode) setTimeout(triggerPlayerAttack, 800);
+        }
+      }, 900);
+    }
+
+    function openBenchSwitchModal() {
+      const modal = document.getElementById('modal-bench-switch');
+      const container = document.getElementById('bench-switch-options');
+      const aliveIndices = battle.playerTeam
+        .map((c, idx) => ({ c, idx }))
+        .filter(item => item.c.hp > 0);
+
+      container.innerHTML = aliveIndices.map(item => `
+        <button onclick="selectBenchCard(${item.idx})" class="p-3 rounded-2xl border-2 border-indigo-200 hover:border-indigo-600 bg-indigo-50/50 transition text-center">
+          <div class="font-bold text-slate-800 text-sm">${item.c.monster.name}</div>
+          <div class="text-xs text-emerald-600 font-bold mb-1">${item.c.hp}/${item.c.maxHp} HP</div>
+          <div class="scale-90">${item.c.monster.svg}</div>
+        </button>
+      `).join('');
+
+      modal.classList.remove('hidden');
+    }
+
+    function selectBenchCard(newIdx) {
+      document.getElementById('modal-bench-switch').classList.add('hidden');
+      battle.playerActiveIdx = newIdx;
+      battle.turn = 'player';
+      battle.energy = Math.min(3, battle.energy + 1);
+      addBattleLog(`🔄 Kamu mengirim ${battle.playerTeam[newIdx].monster.name} ke arena!`, 'player');
+      renderBattleArena();
+      if (battle.autoMode) setTimeout(triggerPlayerAttack, 800);
+    }
+
+    function finishBattle(playerWon) {
+      battle.active = false;
+      appState.matchesPlayed += 1;
+
+      const modal = document.getElementById('modal-battle-end');
+      const iconBox = document.getElementById('be-icon');
+      const title = document.getElementById('be-title');
+      const sub = document.getElementById('be-subtitle');
+      const rTok = document.getElementById('be-reward-tokens');
+      const rExp = document.getElementById('be-reward-exp');
+
+      if (playerWon) {
+        appState.matchesWon += 1;
+        addTokensAndExp(battle.cfg.rewardTokens, battle.cfg.rewardExp);
+
+        iconBox.className = 'w-20 h-20 mx-auto rounded-full bg-amber-100 text-amber-500 flex items-center justify-center text-4xl mb-4 shadow-inner';
+        iconBox.innerHTML = '<i class="fa-solid fa-trophy"></i>';
+        title.textContent = 'VICTORY!';
+        title.className = 'text-3xl font-extrabold text-amber-600 mb-1';
+        sub.textContent = `Selamat! Kamu mengalahkan AI pada mode ${battle.diffKey.toUpperCase()}!`;
+        rTok.textContent = `+${battle.cfg.rewardTokens} GHO`;
+        rExp.textContent = `+${battle.cfg.rewardExp} EXP`;
+      } else {
+        addTokensAndExp(0, 15); // Consolation EXP only (anti-exploit for GHO tokens)
+        iconBox.className = 'w-20 h-20 mx-auto rounded-full bg-rose-100 text-rose-500 flex items-center justify-center text-4xl mb-4 shadow-inner';
+        iconBox.innerHTML = '<i class="fa-solid fa-shield-halved"></i>';
+        title.textContent = 'DEFEAT';
+        title.className = 'text-3xl font-extrabold text-rose-600 mb-1';
+        sub.textContent = 'Jangan menyerah! Pelajari kembali materi dan coba duel lagi.';
+        rTok.textContent = '+0 GHO';
+        rExp.textContent = '+15 EXP';
+      }
+
+      saveState();
+      modal.classList.remove('hidden');
+    }
+
+    function closeBattleEndModal() {
+      document.getElementById('modal-battle-end').classList.add('hidden');
+      quitBattle();
+    }
+
+    /* ========================================================================
+       7. GACHA / GHO CARD PACK SYSTEM
+       ======================================================================== */
+    function rollSingleSkin() {
+      const r = Math.random() * 100;
+      let chosenRarity = 'Common';
+      if (r < 1) chosenRarity = 'Mythic';        // 1%
+      else if (r < 5) chosenRarity = 'Legendary'; // 4%
+      else if (r < 20) chosenRarity = 'Epic';     // 15%
+      else if (r < 50) chosenRarity = 'Rare';     // 30%
+      else chosenRarity = 'Common';               // 50%
+
+      const pool = SKINS.filter(s => s.rarity === chosenRarity);
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    function pullGacha(count) {
+      const cost = count === 10 ? 900 : 100;
+      if (appState.tokens < cost) {
+        showToast(`GHO Tokens tidak cukup! Butuh ${cost} GHO Tokens.`, 'error');
+        return;
+      }
+
+      appState.tokens -= cost;
+      const packEl = document.getElementById('booster-pack-visual');
+      packEl.classList.add('anim-pack-shake');
+
+      setTimeout(() => {
+        packEl.classList.remove('anim-pack-shake');
+        const results = [];
+        let totalDupRefund = 0;
+
+        for (let i = 0; i < count; i++) {
+          const skin = rollSingleSkin();
+          const isDup = appState.ownedSkins.includes(skin.id);
+          if (isDup) {
+            totalDupRefund += skin.dupRefund;
+          } else {
+            appState.ownedSkins.push(skin.id);
+          }
+          results.push({ skin, isDup });
+
+          appState.gachaHistory.unshift({
+            name: skin.name,
+            rarity: skin.rarity,
+            isDup: isDup,
+            time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+          });
+        }
+
+        if (appState.gachaHistory.length > 30) {
+          appState.gachaHistory = appState.gachaHistory.slice(0, 30);
+        }
+
+        if (totalDupRefund > 0) {
+          appState.tokens += totalDupRefund;
+          showToast(`Skin duplikat dikonversi menjadi +${totalDupRefund} GHO Tokens!`, 'reward');
+        }
+
+        addTokensAndExp(0, count * 10);
+        openGachaRevealModal(results);
+        renderGachaHistory();
+      }, 620);
+    }
+
+    function openGachaRevealModal(results) {
+      const modal = document.getElementById('modal-gacha-reveal');
+      const grid = document.getElementById('gacha-reveal-grid');
+
+      grid.className = results.length === 1
+        ? 'flex justify-center mb-6'
+        : 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 sm:gap-4 mb-6';
+
+      grid.innerHTML = results.map((item, i) => {
+        const s = item.skin;
+        const sampleMonster = MONSTERS[i % MONSTERS.length];
+        return `
+          <div style="animation-delay: ${i * 80}ms" class="anim-pop-in opacity-0 tcg-card ${s.cssClass} p-3 text-slate-800 w-40 sm:w-auto flex flex-col justify-between">
+            <div class="flex justify-between items-center mb-1">
+              <span class="text-[9px] font-extrabold px-2 py-0.5 rounded-full ${getRarityBadgeStyle(s.rarity)}">${s.rarity}</span>
+              ${item.isDup
+                ? `<span class="text-[9px] font-extrabold bg-amber-400 text-slate-950 px-1.5 py-0.5 rounded">+${s.dupRefund} GHO</span>`
+                : `<span class="text-[9px] font-extrabold bg-emerald-500 text-white px-1.5 py-0.5 rounded">BARU!</span>`
+              }
+            </div>
+            <div class="bg-white/80 rounded-xl p-1.5 my-1 card-subbox">
+              ${sampleMonster.svg}
+            </div>
+            <div class="font-tcg font-bold text-xs sm:text-sm card-text-dark leading-tight mt-1">${s.name}</div>
+          </div>
+        `;
+      }).join('');
+
+      modal.classList.remove('hidden');
+    }
+
+    function closeGachaModal() {
+      document.getElementById('modal-gacha-reveal').classList.add('hidden');
+      renderCollection();
+    }
+
+    function renderGachaHistory() {
+      const box = document.getElementById('gacha-history-list');
+      if (!appState.gachaHistory || appState.gachaHistory.length === 0) {
+        box.innerHTML = '<p class="text-slate-400 italic">Belum ada riwayat pembukaan pack.</p>';
+        return;
+      }
+      box.innerHTML = appState.gachaHistory.map(h => `
+        <div class="flex items-center justify-between p-2 rounded-xl bg-slate-50 border border-slate-100">
+          <div>
+            <span class="font-bold text-slate-700">${h.name}</span>
+            <span class="text-[10px] ml-1 px-1.5 py-0.5 rounded ${getRarityBadgeStyle(h.rarity)}">${h.rarity}</span>
+          </div>
+          <span class="text-[10px] text-slate-400">${h.isDup ? 'Duplikat' : 'Baru'} • ${h.time}</span>
+        </div>
+      `).join('');
+    }
+
+    /* ========================================================================
+       8. CARD COLLECTION (CARD DEX) & SKIN EQUIP
+       ======================================================================== */
+    function renderCollection() {
+      const searchVal = (document.getElementById('collection-search')?.value || '').toLowerCase();
+      const rarityVal = document.getElementById('collection-rarity-filter')?.value || 'ALL';
+      const grid = document.getElementById('collection-grid');
+
+      document.getElementById('collection-counter').textContent = `${appState.ownedSkins.length} / ${SKINS.length} Skin`;
+
+      const filtered = SKINS.filter(s => {
+        const matchName = s.name.toLowerCase().includes(searchVal);
+        const matchRarity = rarityVal === 'ALL' || s.rarity === rarityVal;
+        return matchName && matchRarity;
+      });
+
+      grid.innerHTML = filtered.map((skin, idx) => {
+        const owned = appState.ownedSkins.includes(skin.id);
+        const equipped = appState.equippedSkin === skin.id;
+        const previewMonster = MONSTERS[idx % MONSTERS.length];
+
+        return `
+          <div onclick="openSkinDetail('${skin.id}')" class="cursor-pointer tcg-card ${skin.cssClass} ${owned ? '' : 'card-locked'} p-3.5 text-slate-800 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${getRarityBadgeStyle(skin.rarity)}">${skin.rarity}</span>
+                ${equipped
+                  ? '<span class="text-[10px] font-extrabold bg-emerald-500 text-white px-2 py-0.5 rounded-full shadow">EQUIPPED</span>'
+                  : (!owned ? '<span class="text-[10px] font-extrabold bg-slate-800 text-white px-2 py-0.5 rounded-full"><i class="fa-solid fa-lock"></i></span>' : '')
+                }
+              </div>
+
+              <div class="bg-white/80 rounded-xl p-2 mb-2 card-subbox">
+                ${previewMonster.svg}
+              </div>
+            </div>
+
+            <div>
+              <h4 class="font-tcg font-bold text-sm sm:text-base card-text-dark">${owned ? skin.name : '??? (Terkunci)'}</h4>
+              <p class="text-[11px] opacity-80 card-text-dark mt-0.5">${owned ? 'Klik untuk detail & pasang' : 'Dapatkan dari GHO Card Pack'}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openSkinDetail(skinId) {
+      const skin = getSkinObj(skinId);
+      const owned = appState.ownedSkins.includes(skin.id);
+      const equipped = appState.equippedSkin === skin.id;
+
+      document.getElementById('sd-rarity-badge').textContent = skin.rarity;
+      document.getElementById('sd-rarity-badge').className = `px-3 py-1 rounded-full text-xs font-extrabold uppercase ${getRarityBadgeStyle(skin.rarity)}`;
+
+      document.getElementById('sd-card-preview').innerHTML = `
+        <div class="tcg-card ${skin.cssClass} ${owned ? '' : 'card-locked'} p-3 text-slate-800">
+          <div class="bg-white/80 rounded-xl p-2 card-subbox">${MONSTERS[0].svg}</div>
+          <div class="font-tcg font-bold text-sm mt-2 card-text-dark">Setra Preview</div>
+        </div>
+      `;
+
+      document.getElementById('sd-name').textContent = owned ? skin.name : 'Skin Terkunci';
+      document.getElementById('sd-desc').textContent = owned
+        ? skin.desc
+        : 'Buka GHO Card Pack pada menu GACHA PACK untuk membuka skin ini!';
+
+      const actionArea = document.getElementById('sd-action-area');
+      if (!owned) {
+        actionArea.innerHTML = `
+          <button onclick="closeSkinDetailModal(); switchTab('gacha');" class="w-full py-3 rounded-xl bg-pink-600 hover:bg-pink-700 text-white font-tcg font-bold text-sm shadow">
+            BUKA GACHA PACK
+          </button>
+        `;
+      } else if (equipped) {
+        actionArea.innerHTML = `
+          <button disabled class="w-full py-3 rounded-xl bg-emerald-100 text-emerald-700 font-tcg font-bold text-sm">
+            ✓ SEDANG DIPAKAI (EQUIPPED)
+          </button>
+        `;
+      } else {
+        actionArea.innerHTML = `
+          <button onclick="equipSkin('${skin.id}')" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-tcg font-bold text-sm shadow">
+            EQUIP SKIN INI
+          </button>
+        `;
+      }
+
+      document.getElementById('modal-skin-detail').classList.remove('hidden');
+    }
+
+    function equipSkin(skinId) {
+      appState.equippedSkin = skinId;
+      saveState();
+      closeSkinDetailModal();
+      renderCollection();
+      showToast(`✨ Skin "${getSkinObj(skinId).name}" berhasil dipasang ke deck battle!`, 'success');
+    }
+
+    function closeSkinDetailModal() {
+      document.getElementById('modal-skin-detail').classList.add('hidden');
+    }
+
+    /* ========================================================================
+       9. LATIHAN MATEMATIKA (EVALUATION QUIZ)
+       ======================================================================== */
+    let quizSession = null;
+
+    function startQuiz(topicKey) {
+      let pool = topicKey === 'campuran'
+        ? [...QUESTION_BANK]
+        : QUESTION_BANK.filter(q => q.topic === topicKey);
+
+      // Shuffle and pick 10 questions
+      pool = pool.sort(() => Math.random() - 0.5).slice(0, 10);
+
+      quizSession = {
+        topic: topicKey,
+        questions: pool,
+        currentIndex: 0,
+        correctCount: 0,
+        answered: false
+      };
+
+      document.getElementById('quiz-lobby').classList.add('hidden');
+      document.getElementById('quiz-result').classList.add('hidden');
+      document.getElementById('quiz-active').classList.remove('hidden');
+
+      const labels = { himpunan: 'SUBMATERI: HIMPUNAN', translasi: 'SUBMATERI: TRANSLASI FUNGSI', campuran: 'UJIAN CAMPURAN' };
+      document.getElementById('quiz-topic-label').textContent = labels[topicKey];
+
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      const qObj = quizSession.questions[quizSession.currentIndex];
+      const total = quizSession.questions.length;
+      quizSession.answered = false;
+
+      document.getElementById('quiz-q-number').textContent = `Soal ${quizSession.currentIndex + 1} dari ${total}`;
+      document.getElementById('quiz-live-score').textContent = quizSession.correctCount * 10;
+      document.getElementById('quiz-progress-bar').style.width = `${((quizSession.currentIndex + 1) / total) * 100}%`;
+      document.getElementById('quiz-q-text').textContent = qObj.q;
+
+      document.getElementById('quiz-explanation-box').classList.add('hidden');
+      document.getElementById('btn-quiz-next').classList.add('hidden');
+
+      const letters = ['A', 'B', 'C', 'D'];
+      document.getElementById('quiz-options').innerHTML = qObj.options.map((opt, idx) => `
+        <button id="qopt-${idx}" onclick="answerQuiz(${idx})" class="w-full text-left p-3.5 rounded-2xl border-2 border-slate-200 hover:border-indigo-500 hover:bg-indigo-50/60 font-semibold text-sm text-slate-800 transition flex items-center gap-3">
+          <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 font-tcg font-bold flex items-center justify-center shrink-0">${letters[idx]}</span>
+          <span>${opt}</span>
+        </button>
+      `).join('');
+    }
+
+    function answerQuiz(selectedIdx) {
+      if (quizSession.answered) return;
+      quizSession.answered = true;
+
+      const qObj = quizSession.questions[quizSession.currentIndex];
+      const isCorrect = selectedIdx === qObj.ans;
+
+      if (isCorrect) {
+        quizSession.correctCount += 1;
+        document.getElementById('quiz-live-score').textContent = quizSession.correctCount * 10;
+      }
+
+      // Style buttons
+      qObj.options.forEach((_, idx) => {
+        const btn = document.getElementById(`qopt-${idx}`);
+        btn.disabled = true;
+        if (idx === qObj.ans) {
+          btn.className = 'w-full text-left p-3.5 rounded-2xl border-2 border-emerald-500 bg-emerald-50 font-bold text-sm text-emerald-900 flex items-center gap-3';
+        } else if (idx === selectedIdx && !isCorrect) {
+          btn.className = 'w-full text-left p-3.5 rounded-2xl border-2 border-rose-500 bg-rose-50 font-bold text-sm text-rose-900 flex items-center gap-3';
+        } else {
+          btn.classList.add('opacity-55');
+        }
+      });
+
+      // Show Explanation
+      const expBox = document.getElementById('quiz-explanation-box');
+      const fbTitle = document.getElementById('quiz-feedback-title');
+      const fbDesc = document.getElementById('quiz-feedback-desc');
+
+      expBox.classList.remove('hidden');
+      if (isCorrect) {
+        expBox.className = 'rounded-2xl p-4 mb-5 border border-emerald-200 bg-emerald-50/80 text-sm';
+        fbTitle.textContent = '✅ Jawaban Tepat!';
+        fbTitle.className = 'font-bold text-emerald-800 mb-1';
+      } else {
+        expBox.className = 'rounded-2xl p-4 mb-5 border border-rose-200 bg-rose-50/80 text-sm';
+        fbTitle.textContent = '❌ Kurang Tepat';
+        fbTitle.className = 'font-bold text-rose-800 mb-1';
+      }
+      fbDesc.textContent = `Pembahasan: ${qObj.exp}`;
+
+      const btnNext = document.getElementById('btn-quiz-next');
+      btnNext.textContent = quizSession.currentIndex + 1 === quizSession.questions.length ? 'Lihat Hasil Akhir' : 'Soal Berikutnya →';
+      btnNext.classList.remove('hidden');
+    }
+
+    function nextQuizQuestion() {
+      quizSession.currentIndex += 1;
+      if (quizSession.currentIndex < quizSession.questions.length) {
+        renderQuizQuestion();
+      } else {
+        finishQuiz();
+      }
+    }
+
+    function finishQuiz() {
+      document.getElementById('quiz-active').classList.add('hidden');
+      document.getElementById('quiz-result').classList.remove('hidden');
+
+      const total = quizSession.questions.length;
+      const pct = Math.round((quizSession.correctCount / total) * 100);
+
+      if (pct > appState.highestQuizScore) {
+        appState.highestQuizScore = pct;
+      }
+
+      let rank = 'D';
+      let reward = 10;
+      if (pct >= 95) { rank = 'S'; reward = 30; }
+      else if (pct >= 85) { rank = 'A'; reward = 25; }
+      else if (pct >= 75) { rank = 'B'; reward = 20; }
+      else if (pct >= 60) { rank = 'C'; reward = 15; }
+
+      document.getElementById('quiz-final-rank').textContent = rank;
+      document.getElementById('quiz-final-percent').textContent = `${pct}%`;
+      document.getElementById('quiz-final-correct').textContent = `${quizSession.correctCount}/${total}`;
+      document.getElementById('quiz-final-reward').textContent = `+${reward} GHO`;
+
+      addTokensAndExp(reward, 40);
+      showToast(`🏅 Latihan Selesai (Rank ${rank})! +${reward} GHO Tokens & +40 EXP!`, 'reward');
+    }
+
+    function resetQuizLobby() {
+      document.getElementById('quiz-result').classList.add('hidden');
+      document.getElementById('quiz-lobby').classList.remove('hidden');
+    }
+
+    /* ========================================================================
+       10. REFLEKSI & PROFILE MANAGEMENT
+       ======================================================================== */
+    function submitReflection(e) {
+      e.preventDefault();
+      document.getElementById('reflection-thanks').classList.remove('hidden');
+
+      if (!appState.reflectionDone) {
+        appState.reflectionDone = true;
+        addTokensAndExp(20, 30);
+        showToast('📝 Refleksi Terkirim! +20 GHO Tokens & +30 EXP!', 'reward');
+      } else {
+        saveState();
+        showToast('📝 Refleksi berhasil diperbarui!', 'success');
+      }
+    }
+
+    function editTrainerName() {
+      document.getElementById('input-trainer-name').value = appState.username;
+      document.getElementById('modal-edit-name').classList.remove('hidden');
+    }
+
+    function saveTrainerName() {
+      const val = document.getElementById('input-trainer-name').value.trim();
+      if (val) {
+        appState.username = val;
+        saveState();
+        renderProfile();
+        showToast('Nama Trainer diperbarui!', 'success');
+      }
+      document.getElementById('modal-edit-name').classList.add('hidden');
+    }
+
+    function renderProfile() {
+      document.getElementById('profile-username-display').textContent = appState.username;
+      document.getElementById('profile-level').textContent = appState.level;
+      document.getElementById('profile-exp').textContent = appState.exp;
+      const expNeeded = appState.level * 100;
+      document.getElementById('profile-exp-next').textContent = expNeeded;
+      document.getElementById('profile-exp-bar').style.width = `${Math.min(100, (appState.exp / expNeeded) * 100)}%`;
+
+      document.getElementById('profile-tokens').textContent = appState.tokens;
+      document.getElementById('profile-skins-count').textContent = `${appState.ownedSkins.length} / ${SKINS.length}`;
+
+      document.getElementById('stat-matches').textContent = appState.matchesPlayed;
+      document.getElementById('stat-wins').textContent = appState.matchesWon;
+      const winRate = appState.matchesPlayed > 0
+        ? Math.round((appState.matchesWon / appState.matchesPlayed) * 100)
+        : 0;
+      document.getElementById('stat-winrate').textContent = `${winRate}%`;
+      document.getElementById('stat-high-quiz').textContent = `${appState.highestQuizScore}%`;
+
+      if (appState.chaptersCompleted.length === 0) {
+        document.getElementById('stat-chapters').textContent = 'Belum ada chapter selesai';
+      } else {
+        document.getElementById('stat-chapters').textContent =
+          appState.chaptersCompleted.sort().map(c => `Chapter ${c}`).join(' & ') + ' Selesai ✓';
+      }
+
+      // Achievements
+      const achievements = [
+        { title: 'First Victory', desc: 'Menangkan 1 duel TCG', unlocked: appState.matchesWon >= 1 },
+        { title: 'Set & Function Scholar', desc: 'Selesaikan Chapter 1 & 2', unlocked: appState.chaptersCompleted.includes(1) && appState.chaptersCompleted.includes(2) },
+        { title: 'Math Ace (Rank A/S)', desc: 'Raih nilai latihan ≥ 85%', unlocked: appState.highestQuizScore >= 85 },
+        { title: 'Skin Collector', desc: 'Koleksi minimal 3 Skin Kartu', unlocked: appState.ownedSkins.length >= 3 },
+        { title: 'Thoughtful Learner', desc: 'Kirim jurnal refleksi pembelajaran', unlocked: appState.reflectionDone },
+        { title: 'Master Duelist', desc: 'Raih 5 kemenangan battle', unlocked: appState.matchesWon >= 5 }
+      ];
+
+      document.getElementById('achievements-list').innerHTML = achievements.map(a => `
+        <div class="p-3 rounded-2xl border flex items-center gap-3 ${a.unlocked ? 'bg-amber-50/80 border-amber-300' : 'bg-slate-50 border-slate-200 opacity-60'}">
+          <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${a.unlocked ? 'bg-amber-400 text-slate-950' : 'bg-slate-200 text-slate-500'}">
+            <i class="fa-solid ${a.unlocked ? 'fa-medal' : 'fa-lock'}"></i>
+          </div>
+          <div>
+            <div class="text-xs font-extrabold text-slate-800">${a.title}</div>
+            <div class="text-[11px] text-slate-500">${a.desc}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    /* ========================================================================
+       11. INITIALIZATION ON PAGE LOAD
+       ======================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      updateGlobalUI();
+      switchTab('battle');
+      setVennOp('union');
+    });
+  </script>
+</body>
+</html>
